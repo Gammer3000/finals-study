@@ -2,7 +2,7 @@ const { chromium, devices } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone SE'] }); const p = await ctx.newPage();
   await p.goto(process.env.BASE || 'http://localhost:8080/'); await p.waitForSelector('h1');
-  const routes = ['/', '/s/aphg', '/s/ush2', '/s/aphg/guide', '/s/aphg/guide/u7', '/s/ush2/guide/h1', '/s/aphg/cards', '/s/aphg/quiz', '/s/ush2/exam', '/s/aphg/vocab', '/s/ush2/everything', '/s/aphg/teacher', '/library', '/progress', '/search', '/settings', '/s/ush2/customize'];
+  const routes = ['/', '/s/aphg', '/s/ush2', '/s/aphg/guide', '/s/aphg/guide/u7', '/s/ush2/guide/p2', '/s/aphg/cards', '/s/aphg/quiz', '/s/ush2/exam', '/s/aphg/vocab', '/s/ush2/everything', '/s/aphg/teacher', '/library', '/progress', '/search', '/settings', '/s/ush2/customize'];
   let bad = 0;
   for (const r of routes) {
     await p.evaluate((r) => { location.hash = r; }, r); await p.waitForTimeout(300);

@@ -283,7 +283,7 @@ function AddSubject({ onClose }: { onClose: () => void }) {
         <label class="field">Name<input type="text" value={name} placeholder="e.g. Biology" onInput={(e) => setName((e.target as HTMLInputElement).value)} /></label>
         <div class="row"><label class="field" style={{ width: '90px' }}>Icon<input type="text" value={icon} maxLength={4} onInput={(e) => setIcon((e.target as HTMLInputElement).value)} /></label><label class="field">Color<input type="color" value={color} onInput={(e) => setColor((e.target as HTMLInputElement).value)} style={{ height: '44px', width: '60px', padding: 0, border: 0 }} /></label></div>
         <label class="field">Units (one per line)<textarea value={unitsText} placeholder={'Cells\nGenetics\nEvolution'} onInput={(e) => setUnitsText((e.target as HTMLTextAreaElement).value)} /></label>
-        <div class="tiny muted">Add flashcards, upload materials and generate questions for a new subject. Built-in curriculum is available for APHG and U.S. History II.</div>
+        <div class="tiny muted">Add flashcards, upload materials and generate questions for a new subject. Built-in curriculum is available for APHG and U.S. History vocabulary.</div>
         <button class="btn pri" disabled={!name.trim()} onClick={async () => {
           const id = 'sub-' + uid();
           const us = unitsText.split('\n').map((t) => t.trim()).filter(Boolean);

@@ -142,10 +142,10 @@ export function UnitView({ sid, unitId }: { sid: string; unitId: string }) {
             </div>
           );
         })}
-        {u.topics.length === 0 && <div class="card muted small">No topics yet. Add notes or upload materials for this unit.</div>}
+        {u.topics.length === 0 && u.vocab.length === 0 && <div class="card muted small">No topics yet. Add notes or upload materials for this unit.</div>}
       </div>
       <div class="section-title"><h2>Key vocabulary</h2><a class="small" href={`#/s/${sid}/vocab?unit=${u.id}`}>All {u.vocab.length}</a></div>
-      <div class="card list">{u.vocab.slice(0, 8).map((v) => <div class="li"><div class="grow"><div>{v.term}</div><div class="small muted">{v.def}</div></div></div>)}</div>
+      <div class="card list">{(u.topics.length ? u.vocab.slice(0, 8) : u.vocab).map((v) => <div class="li"><div class="grow"><div>{v.term}{v.starred && <span class="chip hl">Highlighted</span>}</div><div class="small muted">{v.def}</div></div></div>)}</div>
       {docs.length > 0 && <>
         <div class="section-title"><h2>Your materials</h2></div>
         <div class="card list">{docs.map((d) => <a class="li" href={`#/library/${d.id}`}><Icon n="doc" /><div class="grow"><div>{d.name}</div></div></a>)}</div>
@@ -161,8 +161,9 @@ export function Vocab({ sid, route }: { sid: string; route: string }) {
   const [unit, setUnit] = useState(p.get('unit') ?? '');
   const [sort, setSort] = useState<'az' | 'unit'>('az');
   const [hideLearned, setHideLearned] = useState(false);
+  const [onlyHl, setOnlyHl] = useState(false);
   const all = useMemo(() => units(sid).flatMap((u) => u.vocab.map((v) => ({ ...v, unit: u.id, unitTitle: u.title, id: vocabId(sid, u.id, v.term) }))), [sid, S.configs]);
-  let list = all.filter((v) => (!unit || v.unit === unit) && (!q || v.term.toLowerCase().includes(q.toLowerCase()) || v.def.toLowerCase().includes(q.toLowerCase())) && (!hideLearned || !S.vocabLearned.has(v.id)));
+  let list = all.filter((v) => (!unit || v.unit === unit) && (!q || v.term.toLowerCase().includes(q.toLowerCase()) || v.def.toLowerCase().includes(q.toLowerCase())) && (!hideLearned || !S.vocabLearned.has(v.id)) && (!onlyHl || v.starred));
   list = sort === 'az' ? [...list].sort((a, b) => a.term.localeCompare(b.term)) : list;
   const learned = all.filter((v) => S.vocabLearned.has(v.id)).length;
   const inCards = new Set(S.cards.map((c) => c.front.toLowerCase() + '|' + c.subject));
@@ -176,6 +177,7 @@ export function Vocab({ sid, route }: { sid: string; route: string }) {
           <select style={{ width: 'auto' }} value={sort} onChange={(e) => setSort((e.target as HTMLSelectElement).value as any)}><option value="az">A–Z</option><option value="unit">By unit</option></select>
         </div>
         <div class="row between"><span class="small">Hide learned terms</span><Switch on={hideLearned} onChange={setHideLearned} label="Hide learned" /></div>
+        {all.some((v) => v.starred) && <div class="row between"><span class="small">Only highlighted terms</span><Switch on={onlyHl} onChange={setOnlyHl} label="Only highlighted" /></div>}
       </div>
       <div class="small muted" style={{ marginBottom: '.5rem' }}>{list.length} terms</div>
       <div class="card list">
@@ -184,7 +186,7 @@ export function Vocab({ sid, route }: { sid: string; route: string }) {
           return (
             <div class="li">
               <div class="grow">
-                <div>{highlight(v.term, q)}</div>
+                <div>{highlight(v.term, q)}{v.starred && <span class="chip hl">Highlighted</span>}</div>
                 <div class="small muted">{highlight(v.def, q)}</div>
                 {!unit && <div class="tiny muted" style={{ marginTop: '.2rem' }}>{v.unitTitle}</div>}
               </div>

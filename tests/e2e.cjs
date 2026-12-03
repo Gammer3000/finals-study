@@ -218,12 +218,12 @@ const nav = (page, h) => page.evaluate((h) => { location.hash = h; }, h).then(()
 
   console.log('\n# Customize U.S. History coverage');
   await nav(page, '/s/ush2/customize');
-  await page.locator('button[aria-label="Include The Vietnam War"]').click();
-  await page.locator('input[placeholder="e.g. Reconstruction"]').fill('Reconstruction');
+  await page.locator('button[aria-label="Include Colonial America"]').click();
+  await page.locator('input[placeholder="e.g. Reconstruction"]').fill('Gilded Age');
   await page.getByRole('button', { name: /Add unit/ }).click(); await page.waitForTimeout(200);
   await nav(page, '/s/ush2');
   const dash = await page.locator('body').innerText();
-  ok(!dash.includes('The Vietnam War') && dash.includes('Reconstruction'), 'hidden unit removed and custom unit added');
+  ok(!dash.includes('Colonial America') && dash.includes('Gilded Age'), 'hidden unit removed and custom unit added');
 
   console.log('\n# Persistence across reload');
   const before = { tq: (await dbAll(page, 'tq')).length, docs: (await dbAll(page, 'docs')).length };
@@ -277,8 +277,8 @@ const nav = (page, h) => page.evaluate((h) => { location.hash = h; }, h).then(()
   await c2.setOffline(true);
   await p2.reload(); await p2.waitForSelector('h1', { timeout: 8000 }).catch(() => {});
   ok((await p2.locator('h1').count()) > 0, 'app loads while offline');
-  await p2.evaluate(() => { location.hash = '/s/ush2/guide/h9'; }); await p2.waitForTimeout(500);
-  ok((await p2.locator('h1').textContent()) === 'The Cold War', 'curriculum available offline');
+  await p2.evaluate(() => { location.hash = '/s/ush2/guide/p4'; }); await p2.waitForTimeout(500);
+  ok((await p2.locator('h1').textContent()) === 'Jefferson to Manifest Destiny', 'curriculum available offline');
   const swUrls = await p2.evaluate(async () => (await caches.keys()));
   ok(swUrls.some((k) => k.startsWith('fs-')), 'precache created', swUrls);
   await b2.close();

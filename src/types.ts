@@ -1,6 +1,6 @@
 export type Source = 'builtin' | 'teacher' | 'generated' | 'custom';
 
-export interface Vocab { term: string; def: string; example?: string }
+export interface Vocab { term: string; def: string; example?: string; starred?: boolean }
 
 export interface Topic {
   id: string;

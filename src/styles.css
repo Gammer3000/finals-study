@@ -132,6 +132,7 @@ p { line-height: 1.55; }
 .chip { display: inline-flex; align-items: center; gap: .3rem; padding: .28rem .6rem; border-radius: 999px; font-size: .74rem; font-weight: 650; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .chips.wrap .chip { white-space: normal; text-align: left; }
 .chip.acc { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.hl { margin-left: .45rem; padding: .1rem .45rem; font-size: .66rem; vertical-align: middle; background: rgba(249,115,22,.16); color: #ea580c; border-color: transparent; }
 .chip.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 .chip.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
 .chip.warn { background: var(--warn-soft); color: #b45309; border-color: transparent; }

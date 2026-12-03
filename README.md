@@ -1,9 +1,9 @@
 # Finals Study
 
-An installable, offline-first study app (PWA) for **AP Human Geography** and **U.S. History II**, built for iPhone and usable on desktop.
+An installable, offline-first study app (PWA) for **AP Human Geography** and **U.S. History** (vocabulary), built for iPhone and usable on desktop.
 
 - **Teacher's Final Study Guide** (APHG): upload your teacher's multiple-choice sheet (PDF, DOCX, PPTX, TXT). Every question and choice is extracted with original wording and order. Five modes: Study, Practice Quiz, Full Study Guide, Missed Questions, Exam Simulation. Unclear/missing items are flagged, never skipped. Answers come from the document, an uploaded answer key, or your manual entry; app-suggested answers are always labeled *unverified*.
-- Built-in curriculum: APHG's 7 College Board units, USH II's 12 periods (hide/add periods to match your course). Each has topics, models, people, vocabulary and practice questions.
+- Built-in curriculum: APHG's 7 College Board units, U.S. History vocabulary for Periods 2–5 (1607–1877) from the class term sheets, with highlighted terms marked and auto-built vocab quizzes. APHG units have topics, models, people, vocabulary and practice questions.
 - Flashcards with flip animation and spaced repetition, quizzes, timed or untimed practice exams with flagging and per-unit breakdowns, vocabulary, Study Everything, Weak Areas, progress and global search.
 - Document library in IndexedDB: previews, rename/delete, subject/unit assignment, text extraction, and generated (labeled) flashcards and questions.
 - All processing happens on the device. No server, no account, no API keys. Export/restore backups in Settings.

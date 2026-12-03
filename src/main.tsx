@@ -61,7 +61,7 @@ function App() {
         <div class="sec">Subjects</div>
         <a href="#/s/aphg" class={subjActive('aphg') && !path.includes('/teacher') ? 'on' : ''}><span>{'\u{1F30D}'}</span>AP Human Geography</a>
         <a href="#/s/aphg/teacher" class={path.includes('/teacher') ? 'on' : ''}><Icon n="star" />Teacher’s Guide</a>
-        <a href="#/s/ush2" class={subjActive('ush2') ? 'on' : ''}><span>{'\u{1F985}'}</span>U.S. History II</a>
+        <a href="#/s/ush2" class={subjActive('ush2') ? 'on' : ''}><span>{'\u{1F985}'}</span>U.S. History</a>
         {S.customSubjects.map((s) => <a href={`#/s/${s.id}`} class={subjActive(s.id) ? 'on' : ''}><span>{s.icon}</span>{s.name}</a>)}
       </nav>
       <main class="main" key={path}><Page route={route} /></main>
