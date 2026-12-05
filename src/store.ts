@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { APHG_REFERENCE_UNITS } from './data/aphgReference';
 import * as DB from './db';
 import type { Attempt, Card, CardState, Doc, Question, Session, Settings, Subject, SubjectConfig, TeacherQuestion, Unit } from './types';
 import { BUILTIN_SUBJECTS } from './data';
@@ -87,6 +88,17 @@ export function units(sid: string, includeHidden = false): Unit[] {
   const all = [...s.units, ...c.customUnits];
   return includeHidden ? all : all.filter((u) => !c.hiddenUnits.includes(u.id));
 }
+/** Units enriched with background reference material (vocab, topics, practice questions) for behind-the-scenes matching only. */
+export function knowledgeUnits(sid: string): Unit[] {
+  const base = units(sid, true);
+  if (sid !== 'aphg') return base;
+  return base.map((u) => {
+    const ref = APHG_REFERENCE_UNITS.find((r) => r.id === u.id);
+    if (!ref) return u;
+    const have = new Set(u.vocab.map((v) => v.term.toLowerCase()));
+    return { ...u, vocab: [...u.vocab, ...ref.vocab.filter((v) => !have.has(v.term.toLowerCase()))], topics: [...u.topics, ...ref.topics], questions: [...u.questions, ...ref.questions] };
+  });
+}
 export function unitById(sid: string, uidv: string): Unit | undefined { return units(sid, true).find((u) => u.id === uidv); }
 export async function saveCustomSubject(s: Subject) {
   S.customSubjects = [...S.customSubjects.filter((x) => x.id !== s.id), s]; emit(); await DB.put('subjects', s);
@@ -101,7 +113,7 @@ export function slug(s: string) { return s.toLowerCase().replace(/[^a-z0-9]+/g, 
 export function allQuestions(sid: string, opts: { includeGenerated?: boolean } = {}): Question[] {
   const out: Question[] = [];
   for (const u of units(sid)) {
-    u.questions.forEach((q, i) => out.push({ ...q, id: `q:${sid}:${u.id}:${i}`, subject: sid, unit: u.id, source: 'builtin' }));
+    u.questions.forEach((q, i) => out.push({ ...q, id: q.num ? `q:${sid}:n${q.num}` : `q:${sid}:${u.id}:${i}`, subject: sid, unit: u.id, source: 'builtin' }));
   }
   const vis = new Set(units(sid).map((u) => u.id));
   for (const q of S.questions) if (q.subject === sid && (vis.has(q.unit) || q.unit === '') && (opts.includeGenerated !== false || q.source !== 'generated')) out.push(q);

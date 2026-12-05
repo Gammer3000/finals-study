@@ -16,14 +16,30 @@ export interface QItem {
   source: Source;
   note?: string; // e.g. "Answer independently determined"
   num?: string;
+  stimulus?: string;
+  clue?: string;
+  tip?: string;
+  terms?: string[];
+  review?: string; // set when the app-determined answer needs teacher review
 }
+
+export const STUDY_SET_NOTE = 'Answer determined by the app — your study set had no answer key, so check it against your teacher’s key.';
 
 const LET = 'ABCDEFGH';
 export function fromQuestion(q: Question, shuffleChoices = true): QItem {
   const idx = q.choices.map((_, i) => i);
   const order = shuffleChoices ? shuffle(idx) : idx;
   const choices = order.map((i, k) => ({ label: LET[k], text: q.choices[i] }));
-  return { id: q.id, stem: q.stem, choices, answer: LET[order.indexOf(q.answer)], explanation: q.explanation, subject: q.subject, unit: q.unit, topic: q.topic, source: q.source };
+  const item: QItem = { id: q.id, stem: q.stem, choices, answer: LET[order.indexOf(q.answer)], explanation: q.explanation, subject: q.subject, unit: q.unit, topic: q.topic, source: q.source };
+  if (q.num) {
+    item.num = String(q.num); item.note = STUDY_SET_NOTE;
+    if (q.stimulus) item.stimulus = q.stimulus;
+    if (q.clue) item.clue = q.clue;
+    if (q.tip) item.tip = q.tip;
+    if (q.terms?.length) item.terms = q.terms;
+    if (q.confidence === 'review') item.review = q.reviewNote || 'More than one choice could be argued. Confirm this answer with your teacher.';
+  }
+  return item;
 }
 export function fromTQ(q: TeacherQuestion): QItem {
   let note: string | undefined;
@@ -59,6 +75,7 @@ export function QuizRunner({ items, mode, title, crumb, sid, sessionMode, backTo
   const start = useRef(Date.now());
   const [now, setNow] = useState(Date.now());
   const recorded = useRef(false);
+  const [clues, setClues] = useState<Record<string, boolean>>({});
 
   useEffect(() => { if (mode !== 'exam' || done) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [mode, done]);
   const elapsed = Math.floor((now - start.current) / 1000);
@@ -158,6 +175,7 @@ export function QuizRunner({ items, mode, title, crumb, sid, sessionMode, backTo
           </div>
           {mode === 'exam' && <button class={'btn sm ' + (flags.has(q.id) ? 'pri' : '')} onClick={() => setFlags((f) => { const n = new Set(f); n.has(q.id) ? n.delete(q.id) : n.add(q.id); return n; })}><Icon n="flag" /> {flags.has(q.id) ? 'Flagged' : 'Flag'}</button>}
         </div>
+        {q.stimulus && <div class="stimulus small"><b>Source material:</b> {q.stimulus}</div>}
         <div class="qstem">{q.stem || <span class="muted">(Question text missing — see original document)</span>}</div>
         <div class="choices">
           {q.choices.map((c) => {
@@ -168,12 +186,18 @@ export function QuizRunner({ items, mode, title, crumb, sid, sessionMode, backTo
             return <button class={cls} disabled={mode !== 'exam' && isLocked} onClick={() => choose(c.label)}><span class="lt">{c.label}</span><span>{c.text}</span></button>;
           })}
         </div>
+        {mode !== 'exam' && !isLocked && q.clue && (clues[q.id]
+          ? <div class="clue small"><b>Clue:</b> {q.clue}</div>
+          : <button class="btn ghost sm clue-btn" onClick={() => setClues((c) => ({ ...c, [q.id]: true }))}><Icon n="sparkle" /> Show clue</button>)}
         {mode !== 'exam' && isLocked && (
           <div class={'feedback ' + (!q.answer ? '' : sel[q.id] === q.answer ? 'ok' : 'bad')} style={!q.answer ? { background: 'var(--warn-soft)' } : undefined}>
             {!q.answer ? <b>No answer is available for this question yet.</b> : sel[q.id] === q.answer ? <b>Correct!</b> : <b>Not quite. The answer is {q.answer}.</b>}
             {!q.answer && <div class="small">Add one in Teacher’s Study Guide › Review. This question was not scored.</div>}
             {q.explanation && <div class="small" style={{ marginTop: '.35rem' }}>{q.explanation}</div>}
+            {q.tip && <div class="small" style={{ marginTop: '.35rem' }}><b>Memory tip:</b> {q.tip}</div>}
+            {q.terms && <div class="chips" style={{ marginTop: '.45rem' }}>{q.terms.map((t) => <span class="chip">{t}</span>)}</div>}
             {q.note && <div class="tiny" style={{ marginTop: '.4rem', fontWeight: 600 }}>{q.note}</div>}
+            {q.review && <div class="tiny review-note"><b>Needs review:</b> {q.review}</div>}
           </div>
         )}
       </div>
@@ -252,8 +276,11 @@ function Results({ items, sel, title, crumb, backTo, elapsed, onRetry, exam, sid
                   {c.label}. {c.text} {c.label === x.answer ? '✓' : c.label === sel[x.id] ? '✗ your answer' : ''}
                 </div>
               ))}
+              {x.stimulus && <div class="stimulus tiny"><b>Source material:</b> {x.stimulus}</div>}
               {x.explanation && <div class="small muted" style={{ marginTop: '.4rem' }}>{x.explanation}</div>}
+              {x.tip && <div class="small muted" style={{ marginTop: '.3rem' }}><b>Memory tip:</b> {x.tip}</div>}
               {x.note && <div class="tiny" style={{ marginTop: '.3rem', fontWeight: 600 }}>{x.note}</div>}
+              {x.review && <div class="tiny review-note"><b>Needs review:</b> {x.review}</div>}
             </div>
           );
         })}

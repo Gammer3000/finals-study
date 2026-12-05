@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { S, useStore, allSubjects, units, saveDoc, deleteDoc, getBlob, subject, unitById } from '../store';
+import { S, useStore, allSubjects, units, knowledgeUnits, saveDoc, deleteDoc, getBlob, subject, unitById } from '../store';
 import type { Doc } from '../types';
 import { Icon, Top, Empty, toast, fmtDate, fmtSize, Modal, highlight, go } from '../ui';
 import { importFile, generateFromDoc, processTeacherGuide } from '../lib/importer';
@@ -126,7 +126,7 @@ export function DocView({ id }: { id: string }) {
   useEffect(() => { let u: string | null = null; getBlob(id).then((b) => { if (b) { u = URL.createObjectURL(b); setUrl(u); setBlobType(b.type); } }); return () => { if (u) URL.revokeObjectURL(u); }; }, [id]);
   if (!d) return <div class="page"><Top title="Not found" backTo="/library" /><Empty title="This document was deleted" /></div>;
   const [cls, label] = STATUS[d.status] ?? ['', d.status];
-  const pool = d.subject ? units(d.subject).flatMap((u) => u.vocab) : [];
+  const pool = d.subject ? knowledgeUnits(d.subject).flatMap((u) => u.vocab) : [];
   const gCards = S.cards.filter((c) => c.docId === d.id);
   const gQs = S.questions.filter((c) => c.docId === d.id);
   const isImg = /^image\//.test(blobType) || ['png', 'jpg', 'jpeg', 'webp'].includes(d.ext);

@@ -1,4 +1,4 @@
-import { S, saveDoc, saveTQ, uid, units, addCards, addQuestions, deleteQuestionsByDoc } from '../store';
+import { S, saveDoc, saveTQ, uid, units, knowledgeUnits, addCards, addQuestions, deleteQuestionsByDoc } from '../store';
 import type { Doc, TeacherQuestion } from '../types';
 import { extract, extOf } from './extract';
 import { parseMCQ, parseAnswerKey, toTeacherQuestions } from './parseMCQ';
@@ -29,7 +29,7 @@ export async function importFile(file: File, opts: { subject: string; unit: stri
 /** (Re)parse a teacher guide document into questions. Manual edits on existing questions are preserved. */
 export async function processTeacherGuide(doc: Doc): Promise<{ count: number; flagged: number }> {
   const pr = parseMCQ(doc.text, new Set(doc.emph ?? []));
-  const us = units('aphg', true);
+  const us = knowledgeUnits('aphg');
   const existing = new Map(S.tq.filter((q) => q.docId === doc.id).map((q) => [q.id, q]));
   const startOrder = Math.max(0, ...S.tq.filter((q) => q.docId !== doc.id).map((q) => q.order + 1));
   const qs = toTeacherQuestions(pr, doc.id, us, startOrder).map((q) => {
@@ -65,7 +65,7 @@ export async function applyAnswerKey(text: string): Promise<{ applied: number; u
 
 /** Fill in likely answers (clearly labeled) for teacher questions that have none. */
 export async function suggestMissingAnswers(): Promise<{ suggested: number; remaining: number }> {
-  const us = units('aphg', true);
+  const us = knowledgeUnits('aphg');
   const updated: TeacherQuestion[] = [];
   for (const q of S.tq) {
     if (q.answer || q.choices.length < 2) continue;
@@ -79,7 +79,7 @@ export async function suggestMissingAnswers(): Promise<{ suggested: number; rema
 export async function generateFromDoc(doc: Doc): Promise<{ terms: number; cards: number; questions: number }> {
   const sid = doc.subject; if (!sid) throw new Error('Assign this document to a subject first.');
   const unit = doc.unit;
-  const pool = units(sid).flatMap((u) => u.vocab);
+  const pool = knowledgeUnits(sid).flatMap((u) => u.vocab);
   const terms = findTerms(doc.text, pool);
   await deleteQuestionsByDoc(doc.id, 'cards'); await deleteQuestionsByDoc(doc.id, 'questions');
   const ownTerms = terms.filter((t) => t.line >= 0);

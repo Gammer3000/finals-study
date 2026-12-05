@@ -147,6 +147,8 @@ export function Search() {
           if (has(blob)) out.push({ kind: 'Study guide', title: tp.title, sub: `${s.short} › ${u.title}${has(tp.title) ? '' : ' · …' + snippet(blob, t, 40) + '…'}`, href: `/s/${s.id}/guide/${u.id}` });
         }
         for (const v of u.vocab) if (has(v.term) || has(v.def)) out.push({ kind: 'Vocabulary', title: v.term, sub: v.def, href: `/s/${s.id}/vocab?unit=${u.id}` });
+        for (const bq of u.questions) if (bq.num && (has(bq.stem) || has('#' + bq.num) || bq.choices.some(has) || has(bq.explanation) || (bq.terms ?? []).some(has) || has(bq.stimulus)))
+          out.push({ kind: 'Study-set question', title: `#${bq.num} ${bq.stem}`, sub: `Answer: ${bq.choices[bq.answer]}${bq.confidence === 'review' ? ' (needs review)' : ''}`, href: `/s/${s.id}/guide/${u.id}` });
       }
       for (const c of allCards(s.id)) if (c.source !== 'builtin' && (has(c.front) || has(c.back))) out.push({ kind: 'Flashcard', title: c.front, sub: c.back, href: `/s/${s.id}/cards` });
     }
@@ -157,7 +159,7 @@ export function Search() {
   const groups = [...new Set(hits.map((h) => h.kind))];
   return (
     <div class="page">
-      <Top title="Search" crumb="Units, topics, vocabulary, flashcards, teacher questions, materials" />
+      <Top title="Search" crumb="Units, topics, vocabulary, study-set questions, flashcards, materials" />
       <div class="search"><Icon n="search" /><input type="search" autoFocus placeholder="Search everything…" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></div>
       {q.trim().length >= 2 && !hits.length && <Empty icon={'\u{1F50E}'} title="No results" />}
       {q.trim().length < 2 && <div class="small muted" style={{ marginTop: '1rem' }}>Try “gerrymandering”, “New Deal”, “von Thünen” or “Brown v. Board”.</div>}

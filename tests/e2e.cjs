@@ -14,6 +14,12 @@ async function dbAll(page, store) {
     r.onsuccess = () => { const tx = r.result.transaction(store); const q = tx.objectStore(store).getAll(); q.onsuccess = () => { res(q.result.map((x) => { const { blob, ...rest } = x; return rest; })); r.result.close(); }; };
   }), store);
 }
+// Answer key straight from the app's source data (src/data/aphg.ts), to check the key works in the live UI.
+function loadAphgKey() {
+  const out = require('esbuild').buildSync({ entryPoints: [path.join(__dirname, '..', 'src', 'data', 'aphg.ts')], bundle: true, format: 'cjs', platform: 'node', write: false });
+  const m = { exports: {} }; new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
+  return m.exports.APHG_SET;
+}
 const nav = (page, h) => page.evaluate((h) => { location.hash = h; }, h).then(() => page.waitForTimeout(350));
 
 (async () => {
@@ -178,6 +184,63 @@ const nav = (page, h) => page.evaluate((h) => { location.hash = h; }, h).then(()
   const att = (await dbAll(page, 'attempts')).filter((a) => a.subject === 'ush2');
   ok(att.length === 4, '4 attempts recorded', att.length);
 
+  console.log('\n# AP Human Geography study set: every answer checked in the live quiz');
+  const SET = loadAphgKey();
+  const byStem = new Map(SET.map((x) => [x.q, x]));
+  ok(byStem.size === 136, 'study-set stems are unique (136)');
+  await nav(page, '/s/aphg');
+  const dashTxt = await page.locator('body').innerText();
+  ok(/136 of 139 questions/.test(dashTxt) && /#33, #51, #69/.test(dashTxt), 'dashboard shows 136/139 and the missing numbers');
+  const genCount = (await dbAll(page, 'questions')).filter((x) => x.subject === 'aphg').length;
+  ok(dashTxt.includes(`${136 + genCount} questions`), `quiz tile counts 136 study-set + ${genCount} generated-from-upload questions`);
+  await nav(page, '/s/aphg/quiz');
+  await page.locator('[aria-label="Include generated"]').click();
+  ok(await page.locator('input[type=range]').getAttribute('max') === '136', 'with generated questions off, the quiz pool is exactly the 136 study-set questions');
+  await page.locator('input[type=range]').fill('136');
+  await page.getByRole('button', { name: /Start quiz/ }).click();
+  const seen = new Set(); const wrongKey = []; let clueOk = 0, stimOk = 0, noteOk = 0, reviewOk = 0, tipOk = 0;
+  for (let i = 0; i < 136; i++) {
+    await page.waitForSelector('.qstem');
+    const stem = (await page.locator('.qstem').innerText()).trim();
+    const exp = byStem.get(stem);
+    if (!exp) { wrongKey.push({ i, stem: stem.slice(0, 60), why: 'unknown stem' }); }
+    else {
+      seen.add(exp.n);
+      if (exp.s && (await page.locator('.card .stimulus').count()) === 1) stimOk++;
+      if (await page.getByRole('button', { name: /Show clue/ }).count()) { await page.getByRole('button', { name: /Show clue/ }).click(); if ((await page.locator('.clue').innerText()).includes(exp.k)) clueOk++; }
+    }
+    await page.locator('.choice').first().click();
+    const right = (await page.locator('.choice.right span:not(.lt)').innerText()).trim();
+    if (exp && right !== exp.a) wrongKey.push({ n: exp.n, shown: right.slice(0, 60), expected: exp.a.slice(0, 60) });
+    const fb = await page.locator('.feedback').innerText();
+    if (/Answer determined by the app/.test(fb)) noteOk++;
+    if (exp && exp.c === 'r' && /Needs review/.test(fb)) reviewOk++;
+    if (exp && exp.m && fb.includes(exp.m)) tipOk++;
+    await page.getByRole('button', { name: i === 135 ? 'Finish' : 'Next' }).click();
+  }
+  await page.waitForSelector('.result-big');
+  ok(seen.size === 136, `all 136 questions appeared in one full quiz (saw ${seen.size})`);
+  ok(wrongKey.length === 0, 'highlighted correct answer matches the key for every question', wrongKey);
+  const nStim = SET.filter((x) => x.s).length, nRev = SET.filter((x) => x.c === 'r').length, nTip = SET.filter((x) => x.m).length;
+  ok(stimOk === nStim, `source material shown for ${stimOk}/${nStim} stimulus questions`);
+  ok(clueOk === 136, `clue shown for ${clueOk}/136`);
+  ok(tipOk === nTip, `memory tip shown for ${tipOk}/${nTip}`);
+  ok(noteOk === 136, `app-determined answer label on ${noteOk}/136`);
+  ok(reviewOk === nRev, `“Needs review” warning on ${reviewOk}/${nRev} uncertain answers`);
+  const aphgAtt = (await dbAll(page, 'attempts')).filter((a) => a.subject === 'aphg' && a.qid.startsWith('q:aphg:n'));
+  ok(aphgAtt.length === 136 && aphgAtt.every((a) => a.topic && a.unit), '136 attempts recorded with stable ids, unit and topic', aphgAtt.length);
+  const firstChoiceRight = aphgAtt.filter((a) => a.correct).length;
+  ok(/^\d+\/136$/.test(await page.locator('.result-big').innerText()) && (await page.locator('.result-big').innerText()) === `${firstChoiceRight}/136`, 'score matches recorded attempts');
+  await nav(page, '/s/aphg'); await nav(page, '/s/aphg/quiz?missed=1');
+  await page.locator('[aria-label="Include generated"]').click();
+  const missedMax = Number(await page.locator('input[type=range]').getAttribute('max'));
+  ok(missedMax === 136 - firstChoiceRight, `missed-question review offers exactly the ${136 - firstChoiceRight} missed questions`, missedMax);
+  await nav(page, '/s/aphg/weak');
+  ok(/Weak|%/.test(await page.locator('body').innerText()), 'weak-area page renders from study-set attempts');
+  await nav(page, '/s/aphg/guide/u2');
+  const guideTxt = await page.locator('body').innerText();
+  ok(/Study-set answers/.test(guideTxt) && (await page.locator('[data-testid=set-answers] .li').count()) === SET.filter((x) => x.u === 'u2').length, 'unit study guide lists every study-set answer for the unit');
+
   console.log('\n# Practice exam with flag + unit breakdown');
   await nav(page, '/s/aphg/exam');
   await page.locator('input[type=range]').fill('6');
@@ -204,15 +267,18 @@ const nav = (page, h) => page.evaluate((h) => { location.hash = h; }, h).then(()
 
   console.log('\n# Vocabulary, search, progress, weak areas');
   await nav(page, '/s/aphg/vocab');
-  await page.locator('input[type=search]').fill('gerrymander');
+  await page.locator('input[type=search]').fill('transhumance');
   ok(await page.locator('.li').count() === 1, 'vocab search filters');
   await page.getByRole('button', { name: /Learn/ }).first().click(); await page.waitForTimeout(200);
   ok((await dbAll(page, 'vocabLearned')).length === 1, 'term marked learned');
   await nav(page, '/search');
   await page.locator('input[type=search]').fill('Hoyt');
   await page.waitForTimeout(300);
+  ok(/Material/.test(await page.locator('body').innerText()), 'global search finds materials');
+  await page.locator('input[type=search]').fill('transhumance');
+  await page.waitForTimeout(300);
   const st = await page.locator('body').innerText();
-  ok(/Study guide/.test(st) && /Material/.test(st) && /Vocabulary/.test(st), 'global search spans study guides, vocab and materials');
+  ok(/Study guide/.test(st) && /Vocabulary/.test(st) && /Study-set question/.test(st) && /#65/.test(st), 'global search spans study guides, vocab and study-set questions');
   await nav(page, '/progress');
   ok((await page.locator('body').innerText()).includes('Questions answered'), 'progress page renders');
 
@@ -226,8 +292,11 @@ const nav = (page, h) => page.evaluate((h) => { location.hash = h; }, h).then(()
   ok(!dash.includes('Colonial America') && dash.includes('Gilded Age'), 'hidden unit removed and custom unit added');
 
   console.log('\n# Persistence across reload');
-  const before = { tq: (await dbAll(page, 'tq')).length, docs: (await dbAll(page, 'docs')).length };
+  const before = { tq: (await dbAll(page, 'tq')).length, docs: (await dbAll(page, 'docs')).length, setAtt: (await dbAll(page, 'attempts')).filter((a) => a.qid.startsWith('q:aphg:n')).length };
   await page.reload(); await page.waitForSelector('h1'); await page.waitForTimeout(500);
+  ok((await dbAll(page, 'attempts')).filter((a) => a.qid.startsWith('q:aphg:n')).length === before.setAtt, 'study-set answers persisted after reload', before.setAtt);
+  await nav(page, '/s/aphg');
+  ok(/136 of 139 questions/.test(await page.locator('body').innerText()) && /\d+\/1\d\d questions correct/.test(await page.locator('body').innerText()), 'APHG study set and progress still shown after reload');
   await nav(page, '/s/aphg/teacher');
   ok((await page.locator('body').innerText()).includes('Study modes'), 'teacher guide still present after reload');
   ok((await dbAll(page, 'tq')).length === before.tq, 'teacher questions persisted');
@@ -279,6 +348,11 @@ const nav = (page, h) => page.evaluate((h) => { location.hash = h; }, h).then(()
   ok((await p2.locator('h1').count()) > 0, 'app loads while offline');
   await p2.evaluate(() => { location.hash = '/s/ush2/guide/p4'; }); await p2.waitForTimeout(500);
   ok((await p2.locator('h1').textContent()) === 'Jefferson to Manifest Destiny', 'curriculum available offline');
+  await p2.evaluate(() => { location.hash = '/s/aphg/guide/u2'; }); await p2.waitForTimeout(500);
+  ok((await p2.locator('[data-testid=set-answers] .li').count()) > 50, 'APHG study set available offline');
+  await p2.evaluate(() => { location.hash = '/s/aphg/quiz'; }); await p2.waitForTimeout(500);
+  await p2.getByRole('button', { name: /Start quiz/ }).click(); await p2.waitForSelector('.qstem', { timeout: 5000 }).catch(() => {});
+  ok((await p2.locator('.qstem').count()) === 1, 'APHG quiz runs offline');
   const swUrls = await p2.evaluate(async () => (await caches.keys()));
   ok(swUrls.some((k) => k.startsWith('fs-')), 'precache created', swUrls);
   await b2.close();

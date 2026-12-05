@@ -4,7 +4,12 @@ import type { Attempt } from '../types';
 export interface Acc { correct: number; total: number }
 export const pct = (a: Acc) => (a.total ? Math.round((a.correct / a.total) * 100) : 0);
 
-export function attemptsFor(sid: string) { return S.attempts.filter((a) => a.subject === sid); }
+/** Attempts for a subject, ignoring answers to built-in questions that have since been retired (e.g. the old generic APHG set). */
+export function attemptsFor(sid: string) {
+  const live = new Set(allQuestions(sid).map((q) => q.id));
+  const pre = `q:${sid}:`;
+  return S.attempts.filter((a) => a.subject === sid && (!a.qid.startsWith(pre) || live.has(a.qid)));
+}
 
 /** Latest attempt per question id. */
 export function latestByQ(as: Attempt[]) { const m = new Map<string, Attempt>(); for (const a of as) m.set(a.qid, a); return m; }

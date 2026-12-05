@@ -6,6 +6,7 @@ import { subjectProgress, unitStats, weakAreas, pct } from '../lib/stats';
 import { cardsDueCount } from './flashcards';
 import { QuizRunner, fromQuestion, fromTQ, type QItem } from './quiz';
 import { shuffle } from '../ui';
+import { APHG_SET, APHG_SET_TOTAL, APHG_MISSING, APHG_REVIEW } from '../data/aphg';
 
 export function SubjectDash({ sid }: { sid: string }) {
   useStore();
@@ -34,12 +35,19 @@ export function SubjectDash({ sid }: { sid: string }) {
       </div>
 
       {sid === 'aphg' && (
+        <div class="card notice" style={{ marginTop: '1rem' }} data-testid="aphg-set-notice">
+          <div style={{ fontWeight: 750 }}>Your {APHG_SET_TOTAL}-question study set</div>
+          <div class="small" style={{ marginTop: '.25rem' }}>{APHG_SET.length} of {APHG_SET_TOTAL} questions are loaded into quizzes, exams, flashcards and the study guide.</div>
+          <div class="small muted" style={{ marginTop: '.25rem' }}>Missing from your files: #{APHG_MISSING.join(', #')}. Your files had no answer key, so every answer was determined by the app. {APHG_REVIEW.length} answers are marked “Needs review” because another choice could be argued: #{APHG_REVIEW.join(', #')}.</div>
+        </div>
+      )}
+      {sid === 'aphg' && (
         <a class="card link" href="#/s/aphg/teacher" style={{ marginTop: '1rem', borderColor: 'color-mix(in srgb, var(--ok) 45%, var(--border))', background: 'linear-gradient(135deg, var(--ok-soft), var(--surface))' }}>
           <div class="row">
             <div class="tile" style={{ padding: 0, border: 0, background: 'transparent' }}><div class="ti" style={{ background: 'var(--ok-soft)', color: 'var(--ok)' }}><Icon n="star" /></div></div>
             <div class="grow">
               <div style={{ fontWeight: 750 }}>Teacher’s Final Study Guide</div>
-              <div class="small muted">{tqCount ? `${tqCount} original questions · primary resource for your final` : 'Upload your teacher’s question sheet — your primary study resource'}</div>
+              <div class="small muted">{tqCount ? `${tqCount} original questions · from your uploaded teacher sheet` : 'Upload a teacher question sheet or answer key'}</div>
             </div>
             <Icon n="chev" size={18} />
           </div>
@@ -135,8 +143,8 @@ export function UnitView({ sid, unitId }: { sid: string; unitId: string }) {
                   {t.models?.map((m) => <div class="model"><b>{m.name}</b><div class="small">{m.desc}</div></div>)}
                   {t.people && <><h4 class="small muted">PEOPLE</h4><ul>{t.people.map((p) => <li><b>{p.name}</b>: {p.desc}</li>)}</ul></>}
                   {t.events && <><h4 class="small muted">EVENTS</h4><ul>{t.events.map((p) => <li><b>{p.date}</b>: {p.desc}</li>)}</ul></>}
-                  {t.examples && <><h4 class="small muted">EXAMPLES</h4><ul>{t.examples.map((k) => <li>{k}</li>)}</ul></>}
-                  {t.takeaways && <div class="banner info" style={{ marginTop: '.6rem' }}><b>Key takeaways: </b>{t.takeaways.join(' ')}</div>}
+                  {t.examples && <><h4 class="small muted">{sid === 'aphg' ? 'KEY TERMS' : 'EXAMPLES'}</h4><ul>{t.examples.map((k) => <li>{k}</li>)}</ul></>}
+                  {t.takeaways && t.takeaways.length > 0 && <div class="banner info" style={{ marginTop: '.6rem' }}><b>{sid === 'aphg' ? 'Memory tips: ' : 'Key takeaways: '}</b>{t.takeaways.join(' ')}</div>}
                 </div>
               )}
             </div>
@@ -144,6 +152,16 @@ export function UnitView({ sid, unitId }: { sid: string; unitId: string }) {
         })}
         {u.topics.length === 0 && u.vocab.length === 0 && <div class="card muted small">No topics yet. Add notes or upload materials for this unit.</div>}
       </div>
+      {sid === 'aphg' && u.questions.some((x) => x.num) && <>
+        <div class="section-title"><h2>Study-set answers</h2><span class="chip">{u.questions.length}</span></div>
+        <div class="card list" data-testid="set-answers">{u.questions.map((x) => (
+          <div class="li"><div class="grow">
+            <div class="small"><b>#{x.num}</b> {x.stem}</div>
+            <div class="small" style={{ color: 'var(--ok)', fontWeight: 600 }}>{x.choices[x.answer]}{x.confidence === 'review' && <span class="chip warn" style={{ marginLeft: '.4rem' }}>Needs review</span>}</div>
+          </div></div>
+        ))}</div>
+        <div class="tiny muted" style={{ marginTop: '.4rem' }}>Answers were determined by the app; your study set had no answer key.</div>
+      </>}
       <div class="section-title"><h2>Key vocabulary</h2><a class="small" href={`#/s/${sid}/vocab?unit=${u.id}`}>All {u.vocab.length}</a></div>
       <div class="card list">{(u.topics.length ? u.vocab.slice(0, 8) : u.vocab).map((v) => <div class="li"><div class="grow"><div>{v.term}{v.starred && <span class="chip hl">Highlighted</span>}</div><div class="small muted">{v.def}</div></div></div>)}</div>
       {docs.length > 0 && <>

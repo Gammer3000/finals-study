@@ -1,6 +1,6 @@
 // Finals Study service worker: precache app shell, offline-first for app files.
-const CACHE = 'fs-1.1.0-b6719efd62';
-const FILES = ["./","./assets/chunk-4BOBZ47E.js","./assets/chunk-DY6CHWYP.js","./assets/main-44HF4HM2.css","./assets/main-OHKBINLK.js","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./manifest.webmanifest","./pdf.worker.min.mjs","./index.html"];
+const CACHE = 'fs-1.2.0-b1ae69ba3a';
+const FILES = ["./","./assets/chunk-4BOBZ47E.js","./assets/chunk-DY6CHWYP.js","./assets/main-6GBRCB5I.js","./assets/main-VMCLB2MN.css","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./manifest.webmanifest","./pdf.worker.min.mjs","./index.html"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

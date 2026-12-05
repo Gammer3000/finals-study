@@ -26,6 +26,14 @@ export interface Question {
   explanation: string;
   source: Source;
   docId?: string;
+  // Study-set extras (AP Human Geography 139-question set)
+  num?: number; // original question number in the source set
+  stimulus?: string; // description of the map/table/chart/photo the question is based on
+  clue?: string;
+  tip?: string;
+  terms?: string[];
+  confidence?: 'high' | 'review'; // answers are app-determined; 'review' = more than one choice is defensible
+  reviewNote?: string;
 }
 
 export interface Unit {

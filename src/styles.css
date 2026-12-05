@@ -252,3 +252,11 @@ details summary { cursor: pointer; font-weight: 650; }
 .bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 44px; gap: .6rem; align-items: center; font-size: .86rem; padding: .35rem 0; }
 .result-big { font-size: 3rem; font-weight: 800; letter-spacing: -.03em; }
 .tq-src { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Study-set question extras */
+.stimulus { background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 10px; padding: .6rem .75rem; margin: 0 0 .7rem; line-height: 1.45; }
+.tiny.stimulus { margin: .4rem 0; }
+.clue { background: var(--warn-soft); border-radius: 10px; padding: .55rem .75rem; margin-top: .7rem; }
+.clue-btn { margin-top: .6rem; }
+.review-note { margin-top: .4rem; padding: .35rem .55rem; border-radius: 8px; background: var(--warn-soft); }
+.notice { border-left: 3px solid var(--warn, #f59e0b); }
