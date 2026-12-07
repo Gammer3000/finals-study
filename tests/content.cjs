@@ -74,6 +74,17 @@ ok(Object.keys(GLOSSARY).every((t) => allTerms.has(t)), 'no unused glossary entr
 const keyPts = APHG.units.flatMap((u) => u.topics.flatMap((t) => t.keyPoints));
 ok(keyPts.length === 136, 'study guide includes an explained key point for every question', keyPts.length);
 
+console.log('\n# Audit corrections (v1.2.1)');
+const S = (n) => APHG_SET.find((x) => x.n === n);
+ok(/traditional religion in the culture of modern Singapore/.test(S(78).a) && S(78).d.some((d) => /sequent occupance/.test(d)), '#78 answer is the traditional-religion choice; sequent occupance is now a wrong choice');
+ok(!/shape/.test(S(17).a) && /conformal/.test(S(17).e), '#17 answer stresses size; explanation notes Mercator is conformal');
+ok(S(41).d.some((d) => /food production/.test(d)), '#41 farm-production choice restored');
+ok(S(61).d.some((d) => /Guest workers/.test(d)), '#61 guest-worker choice restored');
+ok(S(35).d.some((d) => /dragon/.test(d)), '#35 dragon choice restored');
+ok(S(107).d.includes('Cultural trait'), '#107 cultural-trait choice restored');
+ok(S(135).d.some((d) => /Ethiopia/.test(d)), '#135 Ethiopia choice restored');
+ok(JSON.stringify(APHG_REVIEW) === '[17,35,41,61,107,135]', 'Needs-review list is exactly #17, 35, 41, 61, 107, 135', APHG_REVIEW);
+
 console.log('\n# Other subjects untouched');
 const ush = BUILTIN_SUBJECTS.find((s) => s.id === 'ush2');
 ok(ush && ush.units.reduce((n, u) => n + u.vocab.length, 0) === 339, 'U.S. History still has 339 vocabulary terms');

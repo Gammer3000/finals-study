@@ -19,6 +19,8 @@ Audited: all 136 study-set questions (#1–#139 except #33, #51, #69, which were
 
 ## Correction list
 
+> **Status: corrections 1–8 were applied in Finals Study v1.2.1.** Items 9 and 10 are optional notes and were not changed.
+
 1. **#78 — change the answer from C to D.** The photo is the Buddha Tooth Relic Temple, completed in 2007. A temple and skyscrapers both built recently by the same society are not sequent occupance. The correct answer is “The Buddhist temple represents the value of traditional religion in the culture of modern Singapore.” Rewrite the app’s answer, distractors and explanation.
 2. **#17 — keep A, fix the wording.** The Mercator is conformal (it preserves local shape). The app’s answer and explanation say shape is “greatly exaggerated”; change the emphasis to size/area and note that shape is preserved locally.
 3. **#41 — mark AMBIGUOUS; restore the farm-production choice (C).** Both “urbanization lowered birth rates” (A) and “larger farms raised food production” (C) are standard critiques of Malthus. Ask your teacher which they want.
