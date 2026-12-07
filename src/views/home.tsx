@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { S, useStore, allSubjects, saveSettings, units, allCards, saveCustomSubject, deleteCustomSubject, uid, resetProgress, loadAll, subject } from '../store';
-import { Icon, Top, Ring, Prog, Empty, Seg, Switch, toast, fmtDate, highlight, Modal, go } from '../ui';
-import { subjectProgress, unitStats, weakAreas, pct, streakDays, cardsReviewedCount } from '../lib/stats';
+import { Icon, Top, Ring, Prog, Empty, Seg, Switch, toast, fmtDate, highlight, Modal, go, SubjectGlyph, SubjectArt } from '../ui';
+import { subjectProgress, unitStats, weakAreas, pct, streakDays, todayStats, activityByDay } from '../lib/stats';
 import { exportAll, restoreAll, validateBackup, requestPersistence } from '../db';
 import { snippet } from './library';
 import { cardsDueCount } from './flashcards';
@@ -10,71 +10,132 @@ import { APP_VERSION } from '../version';
 const MODE_LABEL: Record<string, string> = { quiz: 'Quiz', exam: 'Practice exam', flashcards: 'Flashcards', 'teacher-study': 'Teacher guide · Study', 'teacher-quiz': 'Teacher guide · Quiz', 'teacher-exam': 'Teacher guide · Exam', everything: 'Study Everything' };
 const MODE_ROUTE: Record<string, string> = { quiz: 'quiz', exam: 'exam', flashcards: 'cards', 'teacher-study': 'teacher/study', 'teacher-quiz': 'teacher/quiz', 'teacher-exam': 'teacher/exam', everything: 'everything' };
 
+const MODE_ICON: Record<string, string> = { quiz: 'quiz', exam: 'exam', flashcards: 'cards', 'teacher-study': 'star', 'teacher-quiz': 'star', 'teacher-exam': 'star', everything: 'layers' };
+const DAILY_GOAL = 30;
+
 export function Home() {
   useStore();
   const subs = allSubjects();
   const last = S.sessions[0];
   const hour = new Date().getHours();
-  const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-  const totalAnswers = S.attempts.length;
-  const correct = S.attempts.filter((a) => a.correct).length;
+  const greet = hour < 5 ? 'Late night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const streak = streakDays();
+  const today = todayStats();
+  const week = activityByDay(7);
   const overall = subs.length ? subs.reduce((n, s) => n + subjectProgress(s.id).mastery, 0) / subs.length : 0;
+  const lastSid = last?.subject ?? (S.settings.lastRoute?.match(/^\/s\/([^/]+)/)?.[1]) ?? 'aphg';
+  const [qsid, setQsid] = useState(subject(lastSid) ? lastSid : 'aphg');
   const cont = last ? `/s/${last.subject}/${MODE_ROUTE[last.mode] ?? ''}` : S.settings.lastRoute && S.settings.lastRoute !== '/' ? S.settings.lastRoute : '/s/aphg';
+  const contSubj = subject(last?.subject ?? lastSid);
+  const weak = weakAreas();
+  const qs = subject(qsid);
+  const vocabCount = (sid: string) => units(sid).reduce((n, u) => n + u.vocab.length, 0);
   return (
     <div class="page">
-      <div class="row between" style={{ marginBottom: '1rem' }}>
-        <div><div class="crumb">{new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1>{greet}</h1></div>
-        <a class="btn ghost icon" href="#/settings" aria-label="Settings"><Icon n="gear" /></a>
-      </div>
-      {S.storageError && <div class="banner bad" style={{ marginBottom: '1rem' }}>{S.storageError}</div>}
-      <div class="hero">
-        <div class="row" style={{ gap: '1rem' }}>
-          <Ring value={overall} size={88} stroke={8} />
-          <div class="grow">
-            <div style={{ fontWeight: 750, fontSize: '1.1rem' }}>Overall progress</div>
-            <div class="muted small">{totalAnswers ? `${correct}/${totalAnswers} answers correct (${Math.round((correct / totalAnswers) * 100)}%)` : 'Start studying to track progress'}</div>
-            <div class="muted small">{cardsReviewedCount()} cards reviewed{streak ? ` · ${streak}-day streak \u{1F525}` : ''}</div>
-          </div>
+      <header class="hello">
+        <div class="grow">
+          <div class="eyebrow">{new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+          <h1 style={{ marginTop: '.45rem' }}>{greet}<em>.</em></h1>
         </div>
-        <a class="btn" href={'#' + cont} style={{ marginTop: '1rem', width: '100%', background: 'rgba(255,255,255,.95)', color: '#111', border: 0 }}><Icon n="play" /> {last ? `Continue: ${MODE_LABEL[last.mode] ?? 'studying'} · ${subject(last.subject)?.short ?? ''}` : 'Start studying'}</a>
+        <span class={'streak-pill' + (streak ? '' : ' cold')} title="Consecutive days studied"><Icon n="flame" />{streak} day{streak === 1 ? '' : 's'}</span>
+      </header>
+      {S.storageError && <div class="banner bad" style={{ marginBottom: '1rem' }}>{S.storageError}</div>}
+
+      <div class="dash-top rise">
+        <section class="hero cont" aria-label="Continue studying">
+          <div>
+            <div class="eyebrow">{last ? 'Continue studying' : 'Start here'}</div>
+            <div class="cont-title">{last ? (MODE_LABEL[last.mode] ?? 'Studying') : 'Your first study session'}</div>
+            <div class="muted small" style={{ marginTop: '.45rem' }}>
+              {last ? <>{contSubj?.name} · {fmtDate(last.ts)}{last.total ? ` · scored ${last.score}/${last.total}` : ''}</> : 'Pick up the AP Human Geography study set — 136 questions with explanations, clues and memory tips.'}
+            </div>
+          </div>
+          <div class="row wrap" style={{ gap: '.5rem' }}>
+            <a class="btn light lg" href={'#' + cont}><Icon n="play" /> {last ? 'Resume' : 'Start studying'}</a>
+            <div class="grow" />
+            <div class="row" style={{ gap: '.7rem' }}>
+              <Ring value={overall} size={54} stroke={5} />
+              <div class="tiny muted" style={{ lineHeight: 1.35 }}>Overall<br />mastery</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card today" aria-label="Today">
+          <div class="row between"><h2 style={{ fontSize: '1.15rem' }}>Today</h2><span class="tiny muted">Goal: {DAILY_GOAL} items</span></div>
+          <div class="today-main">
+            <Ring value={Math.min(1, today.items / DAILY_GOAL)} size={78} stroke={7} label={today.items >= DAILY_GOAL ? <Icon n="check" size={26} /> : `${Math.round(Math.min(1, today.items / DAILY_GOAL) * 100)}%`} />
+            <div>
+              <div class="today-goal">{today.items}<small> / {DAILY_GOAL}</small></div>
+              <div class="small muted" style={{ marginTop: '.3rem' }}>{today.items >= DAILY_GOAL ? 'Daily goal reached. Nice work.' : today.items ? `${DAILY_GOAL - today.items} more to reach today’s goal` : 'Answer questions or review cards to begin'}</div>
+            </div>
+          </div>
+          <div class="today-grid">
+            <div><b>{today.answered}</b><span>Answered</span></div>
+            <div><b>{today.answered ? Math.round((today.correct / today.answered) * 100) + '%' : '—'}</b><span>Accuracy</span></div>
+            <div><b>{today.cards}</b><span>Cards</span></div>
+          </div>
+          <div class="week" aria-label="Last 7 days">
+            {week.map((d, i) => <div><i class={(d.count >= 10 ? 'on' : d.count ? 'lvl1' : '') + (i === 6 ? ' today' : '')} title={`${d.count} study items`} /><span class={i === 6 ? 'on-lbl' : ''}>{new Date(d.ts).toLocaleDateString([], { weekday: 'narrow' })}</span></div>)}
+          </div>
+        </section>
       </div>
 
-      <div class="section-title"><h2>Subjects</h2><a class="small" href="#/settings?add=1">+ Add subject</a></div>
-      <div class="grid two">
+      <div class="section-title"><div><div class="eyebrow">Your courses</div><h2>Subjects</h2></div><a href="#/settings?add=1">+ Add subject</a></div>
+      <div class="grid two rise">
         {subs.map((s) => {
           const p = subjectProgress(s.id);
+          const due = cardsDueCount(s.id);
+          const isUsh = s.id === 'ush2';
           return (
             <a class="card link subj" href={`#/s/${s.id}`} style={{ '--c': s.color } as any}>
-              <div class="bar" />
-              <div class="row">
-                <div class="ico">{s.icon}</div>
-                <div class="grow"><div style={{ fontWeight: 750 }}>{s.name}</div><div class="small muted">{units(s.id).length} units · {cardsDueCount(s.id)} cards due</div></div>
-                <Ring value={p.mastery} size={48} stroke={5} />
+              <SubjectArt sid={s.id} />
+              <div class="row" style={{ alignItems: 'flex-start', gap: '.9rem' }}>
+                <div class="ico"><SubjectGlyph sid={s.id} icon={s.icon} /></div>
+                <div class="grow">
+                  <div class="subj-name">{s.name}</div>
+                  <div class="small muted" style={{ marginTop: '.25rem' }}>{units(s.id).length} {isUsh ? 'periods' : 'units'} · {isUsh ? `${vocabCount(s.id)} vocabulary terms` : s.id === 'aphg' ? `${p.questions} questions` : `${p.cards} cards`}</div>
+                </div>
+                <Ring value={p.mastery} size={52} stroke={5} />
               </div>
-              {s.id === 'aphg' && <div class="chip ok" style={{ marginTop: '.7rem' }}>{'★'} Teacher’s guide: {S.tq.filter((q) => q.choices.length >= 2).length ? `${S.tq.filter((q) => q.choices.length >= 2).length} questions` : 'not uploaded yet'}</div>}
+              <div class="subj-meta">
+                <div><b>{Math.round(p.mastery * 100)}%</b><span>Mastered</span></div>
+                <div><b>{due}</b><span>Cards due</span></div>
+                <div><b>{p.acc.total ? pct(p.acc) + '%' : '—'}</b><span>Accuracy</span></div>
+              </div>
+              {s.id === 'aphg' && S.tq.some((q) => q.choices.length >= 2) && <div class="chip ok" style={{ marginTop: '.9rem' }}><Icon n="star" /> Teacher’s guide · {S.tq.filter((q) => q.choices.length >= 2).length} questions</div>}
             </a>
           );
         })}
       </div>
 
-      <div class="section-title"><h2>Shortcuts</h2></div>
-      <div class="tiles">
-        <a class="tile primary" href="#/s/aphg/teacher"><span class="ti"><Icon n="star" /></span>Teacher’s Guide<span class="tiny muted">APHG final</span></a>
-        <a class="tile" href="#/library"><span class="ti"><Icon n="folder" /></span>Materials<span class="tiny muted">{S.docs.length} uploaded</span></a>
-        <a class="tile" href="#/weak"><span class="ti"><Icon n="target" /></span>Weak Areas<span class="tiny muted">{weakAreas().length || 'None yet'}</span></a>
-        <a class="tile" href="#/search"><span class="ti"><Icon n="search" /></span>Search<span class="tiny muted">Everything</span></a>
+      <div class="section-title"><div><div class="eyebrow">Jump in</div><h2>Quick access</h2></div>{subs.length > 1 && <Seg value={qsid} onChange={setQsid} options={subs.map((s) => [s.id, s.short] as [string, string])} />}</div>
+      <div class="tiles rise">
+        <a class="tile primary" href={`#/s/${qsid}/quiz`}><span class="arrow"><Icon n="arrow" /></span><span class="ti"><Icon n="quiz" /></span>Quiz<span class="tiny muted">Multiple choice, instant feedback</span></a>
+        <a class="tile" href={`#/s/${qsid}/cards`}><span class="ti"><Icon n="cards" /></span>Flashcards<span class="tiny muted">{cardsDueCount(qsid)} due for review</span></a>
+        <a class="tile" href={`#/s/${qsid}/guide`}><span class="ti"><Icon n="book" /></span>Study guide<span class="tiny muted">{units(qsid).length} {qsid === 'ush2' ? 'periods' : 'units'}</span></a>
+        <a class="tile" href={`#/s/${qsid}/vocab`}><span class="ti"><Icon n="abc" /></span>Vocabulary<span class="tiny muted">{vocabCount(qsid)} terms</span></a>
+        <a class="tile" href={`#/s/${qsid}/exam`}><span class="ti"><Icon n="exam" /></span>Practice exam<span class="tiny muted">Timed or untimed</span></a>
+        <a class="tile" href={`#/s/${qsid}/weak`}><span class="ti"><Icon n="target" /></span>Weak areas<span class="tiny muted">{weakAreas(qsid).length ? `${weakAreas(qsid).length} to practice` : 'None yet'}</span></a>
+        {qsid === 'aphg' && <a class="tile" href="#/s/aphg/teacher"><span class="ti"><Icon n="star" /></span>Teacher’s guide<span class="tiny muted">Primary resource</span></a>}
+        <a class="tile" href="#/search"><span class="ti"><Icon n="search" /></span>Search<span class="tiny muted">Everything in {qs?.short ?? 'the app'}</span></a>
       </div>
 
-      <div class="section-title"><h2>Recent activity</h2><a class="small" href="#/progress">Progress</a></div>
-      {S.sessions.length === 0 ? <div class="card muted small">No study sessions yet. Your quizzes, exams and flashcard sessions will appear here.</div> : (
-        <div class="card list">
-          {S.sessions.slice(0, 5).map((s) => (
-            <a class="li" href={`#/s/${s.subject}/${MODE_ROUTE[s.mode] ?? ''}`}>
-              <div class="grow"><div>{MODE_LABEL[s.mode] ?? s.title}</div><div class="small muted">{subject(s.subject)?.short} · {fmtDate(s.ts)}</div></div>
-              {s.total ? <span class={'chip ' + (s.score! / s.total >= 0.75 ? 'ok' : s.score! / s.total >= 0.5 ? 'warn' : 'bad')}>{s.score}/{s.total}</span> : null}
-            </a>
-          ))}
+      <div class="section-title"><div><div class="eyebrow">History</div><h2>Recent activity</h2></div><a href="#/progress">All progress →</a></div>
+      {S.sessions.length === 0 ? (
+        <div class="card row" style={{ gap: '1rem' }}><span class="li-ico"><Icon n="clock" /></span><div class="small muted">No study sessions yet. Quizzes, exams and flashcard sessions will appear here{weak.length ? '' : ', along with any weak areas the app spots'}.</div></div>
+      ) : (
+        <div class="card list timeline">
+          {S.sessions.slice(0, 5).map((s) => {
+            const sub = subject(s.subject);
+            const r = s.total ? s.score! / s.total : 0;
+            return (
+              <a class="li" href={`#/s/${s.subject}/${MODE_ROUTE[s.mode] ?? ''}`} style={{ '--c': sub?.color } as any}>
+                <span class="li-ico" style={{ color: sub?.color }}><Icon n={MODE_ICON[s.mode] ?? 'doc'} /></span>
+                <div class="grow"><div>{MODE_LABEL[s.mode] ?? s.title}</div><div class="small muted">{sub?.name} · {fmtDate(s.ts)}</div></div>
+                {s.total ? <span class={'chip ' + (r >= 0.75 ? 'ok' : r >= 0.5 ? 'warn' : 'bad')}>{s.score}/{s.total}</span> : null}
+              </a>
+            );
+          })}
         </div>
       )}
     </div>
@@ -96,7 +157,10 @@ export function Progress() {
   return (
     <div class="page">
       <Top title="Progress" crumb="Real data from your study sessions" />
-      <div style={{ marginBottom: '1rem' }}><Seg value={sid} onChange={setSid} options={subs.map((s) => [s.id, s.short] as [string, string])} /></div>
+      <div class="row wrap between" style={{ marginBottom: '1rem', gap: '1rem' }}>
+        <div class="row" style={{ gap: '1rem' }}><Ring value={p.mastery} size={64} stroke={6} /><div><div class="eyebrow">Overall mastery</div><div class="display" style={{ fontSize: '1.4rem', fontWeight: 560 }}>{subject(sid)?.name}</div></div></div>
+        <div><Seg value={sid} onChange={setSid} options={subs.map((s) => [s.id, s.short] as [string, string])} /></div>
+      </div>
       <div class="stats card">
         <div class="stat"><b>{p.acc.total}</b><span>Questions answered</span></div>
         <div class="stat"><b style={{ color: 'var(--ok)' }}>{p.acc.correct}</b><span>Correct</span></div>
@@ -108,7 +172,7 @@ export function Progress() {
         <div class="stat"><b>{Math.round(p.mastery * 100)}%</b><span>Overall mastery</span></div>
       </div>
 
-      <div class="section-title"><h2>Unit performance</h2></div>
+      <div class="section-title"><div><div class="eyebrow">By unit</div><h2>Unit performance</h2></div></div>
       <div class="card">
         {us.map(({ unit, acc, cards, known }) => (
           <div class="bar-row">
@@ -119,13 +183,13 @@ export function Progress() {
         ))}
       </div>
 
-      <div class="section-title"><h2>Weak areas</h2><a class="small" href={`#/s/${sid}/weak`}>Practice</a></div>
+      <div class="section-title"><div><div class="eyebrow">Focus</div><h2>Weak areas</h2></div><a href={`#/s/${sid}/weak`}>Practice →</a></div>
       {weak.length ? <div class="card list">{weak.slice(0, 6).map((w) => <a class="li" href={`#/s/${sid}/quiz?unit=${w.unit}`}><div class="grow"><div>{w.label.split(' › ').slice(1).join(' › ')}</div><div class="small muted">{w.reason}</div></div><Icon n="play" /></a>)}</div> : <div class="card small muted">No weak areas identified yet — they appear after a few answers per topic.</div>}
 
-      <div class="section-title"><h2>Exam scores</h2></div>
+      <div class="section-title"><div><div class="eyebrow">Exams</div><h2>Exam scores</h2></div></div>
       {exams.length ? <div class="card list">{exams.slice(0, 10).map((s) => <div class="li"><div class="grow"><div>{MODE_LABEL[s.mode]}</div><div class="small muted">{fmtDate(s.ts)}{s.durationSec ? ` · ${Math.round(s.durationSec / 60)} min` : ''}</div></div><b>{Math.round((s.score! / s.total!) * 100)}%</b><span class="small muted">{s.score}/{s.total}</span></div>)}</div> : <div class="card small muted">No practice exams yet.</div>}
 
-      <div class="section-title"><h2>Recent sessions</h2></div>
+      <div class="section-title"><div><div class="eyebrow">History</div><h2>Recent sessions</h2></div></div>
       {quizzes.length || sess.length ? <div class="card list">{sess.slice(0, 15).map((s) => <div class="li"><div class="grow"><div>{MODE_LABEL[s.mode] ?? s.title}</div><div class="small muted">{fmtDate(s.ts)}</div></div>{s.total ? <span class="chip">{s.score}/{s.total}</span> : null}</div>)}</div> : <div class="card small muted">No sessions yet.</div>}
     </div>
   );
@@ -160,12 +224,12 @@ export function Search() {
   return (
     <div class="page">
       <Top title="Search" crumb="Units, topics, vocabulary, study-set questions, flashcards, materials" />
-      <div class="search"><Icon n="search" /><input type="search" autoFocus placeholder="Search everything…" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></div>
+      <div class="search big"><Icon n="search" /><input type="search" autoFocus placeholder="Search everything…" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></div>
       {q.trim().length >= 2 && !hits.length && <Empty icon={'\u{1F50E}'} title="No results" />}
-      {q.trim().length < 2 && <div class="small muted" style={{ marginTop: '1rem' }}>Try “gerrymandering”, “New Deal”, “von Thünen” or “Brown v. Board”.</div>}
+      {q.trim().length < 2 && <div style={{ marginTop: '1.2rem' }}><div class="eyebrow" style={{ marginBottom: '.6rem' }}>Try searching for</div><div class="chips wrap">{['gerrymandering', 'von Thünen', 'Pocahontas', 'Missouri Compromise', 'diffusion', 'Reconstruction'].map((x) => <button class="chip btnish" onClick={() => setQ(x)}>{x}</button>)}</div></div>}
       {groups.map((g) => (
         <>
-          <div class="section-title"><h2>{g}</h2><span class="chip">{hits.filter((h) => h.kind === g).length}</span></div>
+          <div class="section-title"><h2 style={{ fontSize: '1.1rem' }}>{g}</h2><span class="chip">{hits.filter((h) => h.kind === g).length}</span></div>
           <div class="card list">
             {hits.filter((h) => h.kind === g).slice(0, 30).map((h) => <a class="li" href={'#' + h.href}><div class="grow"><div>{highlight(h.title.slice(0, 140), q.trim())}</div><div class="small muted">{highlight(h.sub.slice(0, 200), q.trim())}</div></div></a>)}
           </div>
@@ -219,29 +283,29 @@ export function Settings({ route }: { route: string }) {
     <div class="page">
       <Top title="Settings" />
       {busy && <div class="banner info row" style={{ marginBottom: '1rem' }}><span class="spinner" /> {busy}</div>}
-      <div class="section-title" style={{ marginTop: 0 }}><h2>Appearance</h2></div>
-      <div class="card col">
-        <div class="field">Theme<Seg value={st.theme} onChange={(v) => saveSettings({ theme: v }).then(applyTheme)} options={[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']]} /></div>
-        <div class="field">Accent color
-          <div class="row wrap">{ACCENTS.map((c) => <button class={'swatch' + (st.accent === c ? ' on' : '')} style={{ background: c }} aria-label={`Accent ${c}`} onClick={() => saveSettings({ accent: c }).then(applyTheme)} />)}
-            <input type="color" value={st.accent} onInput={(e) => saveSettings({ accent: (e.target as HTMLInputElement).value }).then(applyTheme)} aria-label="Custom accent color" style={{ width: '40px', height: '36px', padding: 0, border: 0, background: 'none' }} /></div>
+      <div class="section-title" style={{ marginTop: 0 }}><div><div class="eyebrow">Look & feel</div><h2>Appearance</h2></div></div>
+      <div class="card">
+        <div class="set-row stack-sm"><span class="lbl">Theme<small>Light paper, midnight ink, or follow your device</small></span><Seg value={st.theme} onChange={(v) => saveSettings({ theme: v }).then(applyTheme)} options={[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']]} /></div>
+        <div class="set-row stack-sm"><span class="lbl">Accent color</span>
+          <div class="row wrap" style={{ gap: '.55rem' }}>{ACCENTS.map((c) => <button class={'swatch' + (st.accent === c ? ' on' : '')} style={{ background: c }} aria-label={`Accent ${c}`} onClick={() => saveSettings({ accent: c }).then(applyTheme)} />)}
+            <input type="color" value={st.accent} onInput={(e) => saveSettings({ accent: (e.target as HTMLInputElement).value }).then(applyTheme)} aria-label="Custom accent color" style={{ width: '36px', height: '36px', padding: 0, border: 0, background: 'none', borderRadius: '50%' }} /></div>
         </div>
-        <label class="field">Font<select value={st.font} onChange={(e) => saveSettings({ font: (e.target as HTMLSelectElement).value as any }).then(applyTheme)}><option value="inter">Modern sans</option><option value="system">System</option><option value="rounded">Rounded</option><option value="serif">Serif (reading)</option><option value="mono">Monospace</option></select></label>
-        <label class="field">Text size: {Math.round(st.textScale * 100)}%<input type="range" min={0.85} max={1.35} step={0.05} value={st.textScale} onInput={(e) => saveSettings({ textScale: Number((e.target as HTMLInputElement).value) }).then(applyTheme)} /></label>
-        <div class="field">Animations<Seg value={st.animations} onChange={(v) => saveSettings({ animations: v }).then(applyTheme)} options={[['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]} /></div>
-        <div class="row between"><span class="small">Sound effects</span><Switch on={st.sound} onChange={(v) => saveSettings({ sound: v })} label="Sound" /></div>
-        <div class="row between"><span class="small">Vibration feedback (where supported)</span><Switch on={st.haptics} onChange={(v) => saveSettings({ haptics: v })} label="Haptics" /></div>
+        <div class="set-row stack-sm"><span class="lbl">Font</span><select style={{ maxWidth: '240px' }} value={st.font} onChange={(e) => saveSettings({ font: (e.target as HTMLSelectElement).value as any }).then(applyTheme)} aria-label="Font"><option value="inter">Modern (default)</option><option value="system">System</option><option value="rounded">Rounded</option><option value="serif">Serif (reading)</option><option value="mono">Monospace</option></select></div>
+        <label class="set-row stack-sm"><span class="lbl">Text size<small>{Math.round(st.textScale * 100)}%</small></span><input type="range" style={{ maxWidth: '240px' }} min={0.85} max={1.35} step={0.05} value={st.textScale} onInput={(e) => saveSettings({ textScale: Number((e.target as HTMLInputElement).value) }).then(applyTheme)} /></label>
+        <div class="set-row stack-sm"><span class="lbl">Animations<small>Reduced keeps gentle fades only</small></span><Seg value={st.animations} onChange={(v) => saveSettings({ animations: v }).then(applyTheme)} options={[['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]} /></div>
+        <div class="set-row"><span class="lbl">Sound effects</span><Switch on={st.sound} onChange={(v) => saveSettings({ sound: v })} label="Sound" /></div>
+        <div class="set-row"><span class="lbl">Vibration feedback<small>Where supported</small></span><Switch on={st.haptics} onChange={(v) => saveSettings({ haptics: v })} label="Haptics" /></div>
       </div>
 
-      <div class="section-title"><h2>Subjects</h2></div>
+      <div class="section-title"><div><div class="eyebrow">Courses</div><h2>Subjects</h2></div></div>
       <div class="card list">
-        {allSubjects().map((s) => <div class="li"><span style={{ fontSize: '1.3rem' }}>{s.icon}</span><div class="grow"><div>{s.name}</div><div class="small muted">{s.builtin ? 'Built-in' : 'Custom'} · {units(s.id).length} units</div></div>
+        {allSubjects().map((s) => <div class="li"><span class="s-ico" style={{ '--c': s.color, width: '40px', height: '40px', borderRadius: '12px' } as any}><SubjectGlyph sid={s.id} icon={s.icon} /></span><div class="grow"><div>{s.name}</div><div class="small muted">{s.builtin ? 'Built-in' : 'Custom'} · {units(s.id).length} units</div></div>
           <a class="btn sm ghost" href={`#/s/${s.id}/customize`}>Customize</a>
           {!s.builtin && <button class="btn sm ghost danger" onClick={() => confirm(`Delete subject ${s.name}? Its cards and progress stay in storage.`) && deleteCustomSubject(s.id)}><Icon n="trash" /></button>}</div>)}
         <button class="btn" style={{ marginTop: '.6rem' }} onClick={() => setAddOpen(true)}><Icon n="plus" /> Add subject</button>
       </div>
 
-      <div class="section-title"><h2>Data & backup</h2></div>
+      <div class="section-title"><div><div class="eyebrow">Your data</div><h2>Data & backup</h2></div></div>
       <div class="card col">
         <div class="small muted">Everything is stored privately on this device (IndexedDB). {est}</div>
         <div class="small">{lastBackup ? `Last export: ${fmtDate(lastBackup)}` : 'You haven’t exported a backup yet.'}</div>
@@ -258,7 +322,7 @@ export function Settings({ route }: { route: string }) {
         <button class="btn danger sm" onClick={async () => { if (confirm('Reset all progress (answers, sessions, flashcard schedule, learned vocab)? Uploaded files, teacher questions and cards are kept.')) { await resetProgress(); toast('Progress reset'); } }}>Reset progress</button>
       </div>
 
-      <div class="section-title"><h2>Install on iPhone</h2></div>
+      <div class="section-title"><div><div class="eyebrow">Offline app</div><h2>Install on iPhone</h2></div></div>
       <div class="card small prose">
         <ol style={{ paddingLeft: '1.2rem', margin: 0 }}>
           <li>Open this site in <b>Safari</b>.</li>
@@ -268,7 +332,7 @@ export function Settings({ route }: { route: string }) {
         <p class="muted tiny">Tip: export a backup now and then — deleting the Home Screen app also deletes its data.</p>
       </div>
 
-      <div class="section-title"><h2>Privacy</h2></div>
+      <div class="section-title"><div><div class="eyebrow">Trust</div><h2>Privacy</h2></div></div>
       <div class="card small muted">Uploaded documents are processed entirely on this device. Finals Study has no server, no account and no analytics, and never sends your files to any AI service. Answers the app determines on its own are always labeled as unverified.</div>
       <p class="tiny muted center" style={{ marginTop: '1.5rem' }}>Finals Study v{APP_VERSION}</p>
       {addOpen && <AddSubject onClose={() => { setAddOpen(false); if (route.includes('add=1')) go('/settings', true); }} />}
@@ -305,6 +369,6 @@ export function applyTheme() {
   r.dataset.motion = st.animations;
   r.style.setProperty('--accent', st.accent);
   r.style.setProperty('--scale', String(st.textScale));
-  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', dark ? '#0b0d14' : '#f6f7fb');
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', dark ? '#0e1014' : '#f4f1ea');
 }
 void Empty;

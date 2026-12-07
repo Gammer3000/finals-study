@@ -11,7 +11,7 @@ mkdirSync(join(out, 'assets'), { recursive: true });
 const result = await esbuild.build({
   entryPoints: ['src/main.tsx'], bundle: true, splitting: true, format: 'esm', minify: true, sourcemap: false,
   target: ['safari15', 'chrome100', 'firefox100'], outdir: join(out, 'assets'), entryNames: '[name]-[hash]', chunkNames: 'chunk-[hash]', assetNames: '[name]-[hash]',
-  jsx: 'automatic', jsxImportSource: 'preact', metafile: true, logLevel: 'warning', legalComments: 'none',
+  loader: { '.woff2': 'file' }, jsx: 'automatic', jsxImportSource: 'preact', metafile: true, logLevel: 'warning', legalComments: 'none',
 });
 const outputs = Object.keys(result.metafile.outputs);
 const js = outputs.find((f) => /main-.*\.js$/.test(f));

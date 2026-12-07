@@ -50,6 +50,14 @@ const P: Record<string, string> = {
   grad: 'M2 9l10-5 10 5-10 5zm4 2v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
   list: 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
+  globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3.5 9h17M3.5 15h17M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9M12 3c-2.6 2.7-3.9 5.7-3.9 9s1.3 6.3 3.9 9',
+  landmark: 'M3 21h18M4.5 18h15M6 18v-7M10 18v-7M14 18v-7M18 18v-7M3 9.5L12 4l9 5.5zM4 11h16',
+  flame: 'M12 3c.8 3.2 5 5.4 5 10.2A5 5 0 0 1 7 13.2c0-2.1 1-3.6 2.1-4.6.2 1.7 1.1 2.7 2.3 3.1C10.6 8.6 11 5.6 12 3z',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  calendar: 'M4 6.5h16V20H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4',
+  info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v5.5M12 7.6h.01',
+  quote: 'M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6',
 };
 export function Icon({ n, size }: { n: string; size?: number }) {
   return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={P[n] ?? P.doc} /></svg>;
@@ -141,4 +149,27 @@ export function highlight(text: string, q: string): JSX.Element {
   const i = text.toLowerCase().indexOf(q.toLowerCase());
   if (i < 0) return <>{text}</>;
   return <>{text.slice(0, i)}<mark>{text.slice(i, i + q.length)}</mark>{text.slice(i + q.length)}</>;
+}
+
+// ---------- subject identity ----------
+/** Line-art glyph for a subject: a globe for APHG, a landmark for U.S. History, the emoji for custom subjects. */
+export function SubjectGlyph({ sid, icon, size }: { sid: string; icon?: string; size?: number }) {
+  if (sid === 'aphg') return <Icon n="globe" size={size} />;
+  if (sid === 'ush2') return <Icon n="landmark" size={size} />;
+  return <span aria-hidden="true">{icon}</span>;
+}
+/** Decorative background art: contour lines (geography) or a ruled ledger with a star (history). */
+export function SubjectArt({ sid }: { sid: string }) {
+  if (sid === 'ush2') return (
+    <svg class="s-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <path d="M100 30l10.6 21.5 23.7 3.4-17.1 16.7 4 23.6L100 84l-21.2 11.2 4-23.6-17.1-16.7 23.7-3.4z" />
+      {[112, 128, 144, 160, 176].map((y) => <path d={`M20 ${y}h160`} />)}
+      <circle cx="100" cy="100" r="92" stroke-dasharray="2 6" />
+    </svg>
+  );
+  return (
+    <svg class="s-art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      {[90, 72, 55, 39, 24, 11].map((r, i) => <path d={`M${100 - r} ${100 + i * 2}c0-${r * 0.6} ${r * 0.45}-${r} ${r}-${r}s${r} ${r * 0.5} ${r} ${r * 0.95}-${r * 0.5} ${r * 1.05}-${r} ${r * 1.05}-${r}-${r * 0.5}-${r}-${r}z`} />)}
+    </svg>
+  );
 }

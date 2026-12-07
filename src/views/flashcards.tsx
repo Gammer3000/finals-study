@@ -37,21 +37,30 @@ export function Flashcards({ sid, route }: { sid: string; route: string }) {
   };
   return (
     <div class="page">
-      <Top title="Flashcards" crumb={`${cards.length} cards`} backTo={`/s/${sid}`} right={<button class="btn sm" onClick={() => setAdding(true)}><Icon n="plus" /> New</button>} />
-      <div class="card col">
+      <Top title="Flashcards" crumb={`${cards.length} cards · spaced repetition`} backTo={`/s/${sid}`} right={<button class="btn sm" onClick={() => setAdding(true)}><Icon n="plus" /> New</button>} />
+      <div class="hero rise" style={{ marginBottom: '1rem' }}>
+        <div class="row wrap" style={{ gap: '1.2rem', alignItems: 'flex-end' }}>
+          <div class="grow" style={{ minWidth: '160px' }}>
+            <div class="eyebrow">Ready to study</div>
+            <div class="result-big" style={{ fontSize: '3rem', marginTop: '.3rem' }}>{filtered.length}</div>
+            <div class="muted small" style={{ marginTop: '.3rem' }}>{counts.due} due now · {cards.filter((x) => S.cardState[x.id]?.status === 'known').length} known · {cards.filter((x) => !S.cardState[x.id]).length} new</div>
+          </div>
+          <div class="row wrap" style={{ gap: '.5rem' }}>
+            <button class="btn light lg" disabled={!filtered.length} onClick={() => setDeck(filter === 'due' ? sortDue(filtered) : filtered)}><Icon n="play" /> Study {filtered.length}</button>
+            <button class="btn lg" disabled={!filtered.length} onClick={() => setDeck(shuffle(filtered))}><Icon n="shuffle" /> Shuffle</button>
+          </div>
+        </div>
+      </div>
+      <div class="card col" style={{ gap: '1.1rem' }}>
         <div class="field">Units<UnitChips sid={sid} value={us} onChange={setUs} /></div>
         <div class="field">Which cards
           <div class="chips wrap">
             {([['due', `Due (${counts.due})`], ['new', 'New'], ['practice', 'Needs practice'], ['missed', 'Missed before'], ['known', 'Known'], ['all', 'All']] as [Filter, string][]).map(([k, l]) => <button class={'chip btnish' + (filter === k ? ' on' : '')} onClick={() => setFilter(k)}>{l}</button>)}
           </div>
         </div>
-        <div class="row wrap">
-          <button class="btn pri grow" disabled={!filtered.length} onClick={() => setDeck(filter === 'due' ? sortDue(filtered) : filtered)}><Icon n="play" /> Study {filtered.length}</button>
-          <button class="btn" disabled={!filtered.length} onClick={() => setDeck(shuffle(filtered))}><Icon n="shuffle" /> Shuffle</button>
-        </div>
         <div class="tiny muted">Spaced repetition: cards you grade “Good” or “Easy” come back after growing intervals; “Again” brings them back right away.</div>
       </div>
-      <div class="section-title"><h2>Your cards</h2><button class="btn ghost sm" onClick={() => setManage(!manage)}>{manage ? 'Hide' : 'Browse'}</button></div>
+      <div class="section-title"><div><div class="eyebrow">Deck</div><h2>Your cards</h2></div><button class="btn ghost sm" onClick={() => setManage(!manage)}>{manage ? 'Hide' : 'Browse'}</button></div>
       {manage && (
         <div class="card list">
           {filtered.length === 0 && <div class="muted small">No cards in this filter.</div>}
@@ -129,12 +138,15 @@ function Session({ sid, deck: initial, onExit }: { sid: string; deck: Card[]; on
 
   if (done) {
     return (
-      <div class="page">
+      <div class="page narrow">
         <Top title="Session complete" backTo={`/s/${sid}/cards`} />
-        <div class="hero center">
-          <div style={{ fontSize: '2.6rem' }}>{'\u{1F389}'}</div>
-          <h2>{deck.length} cards reviewed</h2>
-          <div class="muted small" style={{ marginTop: '.4rem' }}>Again {stats.again} · Hard {stats.hard} · Good {stats.good} · Easy {stats.easy}</div>
+        <div class="hero center rise">
+          <div class="eyebrow">Well done</div>
+          <div class="result-big" style={{ marginTop: '.5rem' }}>{deck.length}</div>
+          <h2 style={{ marginTop: '.3rem' }}>cards reviewed</h2>
+          <div class="row wrap" style={{ justifyContent: 'center', gap: '.4rem', marginTop: '1rem' }}>
+            <span class="chip">Again {stats.again}</span><span class="chip">Hard {stats.hard}</span><span class="chip">Good {stats.good}</span><span class="chip">Easy {stats.easy}</span>
+          </div>
         </div>
         <div class="row wrap" style={{ marginTop: '1rem' }}>
           {missed.current.length > 0 && <button class="btn pri" onClick={() => { setDeck(shuffle(missed.current)); missed.current = []; setI(0); setStats({ again: 0, hard: 0, good: 0, easy: 0 }); }}><Icon n="refresh" /> Review {missed.current.length} missed</button>}
@@ -145,14 +157,14 @@ function Session({ sid, deck: initial, onExit }: { sid: string; deck: Card[]; on
   }
   const front = reverse ? c.back : c.front; const back = reverse ? c.front : c.back;
   return (
-    <div class="page">
-      <Top title="Flashcards" crumb={`${i + 1} / ${deck.length}`} backTo={`/s/${sid}/cards`} right={<button class="btn sm" onClick={onExit}>End</button>} />
-      <Prog value={i / deck.length} />
-      <div class="row wrap between" style={{ margin: '.8rem 0', gap: '.5rem' }}>
+    <div class="page narrow">
+      <Top title="Flashcards" crumb={`Card ${i + 1} of ${deck.length}`} backTo={`/s/${sid}/cards`} right={<button class="btn sm" onClick={onExit}>End</button>} />
+      <div class="q-progress"><Prog value={i / deck.length} /><span class="count">{i + 1} / {deck.length}</span></div>
+      <div class="row wrap between" style={{ margin: '0 0 1rem', gap: '.5rem' }}>
         <div class="row grow" style={{ gap: '.35rem', minWidth: 0 }}><span style={{ flexShrink: 0 }}><SourceChip source={c.source} /></span><span class="chip">{unitById(sid, c.unit)?.title ?? ''}</span></div>
         <Seg value={reverse ? 'r' : 'f'} onChange={(v) => setReverse(v === 'r')} options={[['f', 'Term'], ['r', 'Definition']]} />
       </div>
-      <div class="fc-wrap"
+      <div class="fc-wrap fc-stack"
         onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={(e) => {
           const t = touch.current; touch.current = null; if (!t || !flip) return;
@@ -160,20 +172,20 @@ function Session({ sid, deck: initial, onExit }: { sid: string; deck: Card[]; on
           if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) grade(dx > 0 ? 'good' : 'again');
         }}>
         <div class={`fc ${flip ? 'flip' : ''} ${anim}`} onClick={doFlip} role="button" aria-label="Flip card" tabIndex={0}>
-          <div class="fc-face"><span class="tag tiny muted">{reverse ? 'DEFINITION' : 'TERM'}</span><div class={reverse ? 'def' : 'term'}>{front}</div><div class="hint">Tap to flip</div></div>
-          <div class="fc-face fc-back"><span class="tag tiny muted">{reverse ? 'TERM' : 'DEFINITION'}</span><div class={reverse ? 'term' : 'def'}>{back}</div><div class="hint">Swipe → knew it · ← again</div></div>
+          <div class="fc-face"><span class="tag eyebrow">{reverse ? 'Definition' : 'Term'}</span><div class={reverse ? 'def' : 'term'}>{front}</div><div class="hint"><Icon n="refresh" size={13} /> Tap to flip</div></div>
+          <div class="fc-face fc-back"><span class="tag eyebrow">{reverse ? 'Term' : 'Definition'}</span><div class={reverse ? 'term' : 'def'}>{back}</div><div class="hint">Swipe → knew it · ← again</div></div>
         </div>
       </div>
       {flip ? (
         <div class="grade">
-          <button class="btn" onClick={() => grade('again')} style={{ color: 'var(--bad)' }}>Again<small>{preview('again')}</small></button>
-          <button class="btn" onClick={() => grade('hard')} style={{ color: 'var(--warn)' }}>Hard<small>{preview('hard')}</small></button>
-          <button class="btn" onClick={() => grade('good')} style={{ color: 'var(--ok)' }}>Good<small>{preview('good')}</small></button>
-          <button class="btn" onClick={() => grade('easy')} style={{ color: 'var(--accent)' }}>Easy<small>{preview('easy')}</small></button>
+          <button class="btn g-again" onClick={() => grade('again')}>Again<small>{preview('again')}</small></button>
+          <button class="btn g-hard" onClick={() => grade('hard')}>Hard<small>{preview('hard')}</small></button>
+          <button class="btn g-good" onClick={() => grade('good')}>Good<small>{preview('good')}</small></button>
+          <button class="btn g-easy" onClick={() => grade('easy')}>Easy<small>{preview('easy')}</small></button>
         </div>
       ) : (
-        <div class="row" style={{ marginTop: '1rem' }}>
-          <button class="btn pri block" onClick={doFlip}>Show answer</button>
+        <div class="row" style={{ marginTop: '1.6rem' }}>
+          <button class="btn pri block lg" onClick={doFlip}>Show answer <span class="kbd" style={{ background: 'rgba(255,255,255,.15)', borderColor: 'rgba(255,255,255,.3)', color: '#fff' }}>Space</span></button>
         </div>
       )}
       <div class="row" style={{ marginTop: '.6rem', justifyContent: 'center', gap: '.4rem' }}>

@@ -2,7 +2,8 @@ import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
 import './styles.css';
 import { S, loadAll, useStore, saveSettings, subject, subscribe } from './store';
-import { useRoute, Icon, ToastHost, Empty } from './ui';
+import { useRoute, Icon, ToastHost, Empty, SubjectGlyph } from './ui';
+import { streakDays } from './lib/stats';
 import { Home, Progress, Search, Settings, applyTheme } from './views/home';
 import { SubjectDash, GuideIndex, UnitView, Vocab, Everything, WeakAreas, Customize } from './views/subject';
 import { Flashcards } from './views/flashcards';
@@ -50,19 +51,30 @@ function App() {
   const route = useRoute();
   const path = route.split('?')[0];
   useEffect(() => { window.scrollTo(0, 0); if (S.ready && path !== S.settings.lastRoute && path.startsWith('/s/')) saveSettings({ lastRoute: path }); }, [path]);
-  if (!S.ready) return <div class="main"><div class="skeleton" style={{ height: '160px', marginTop: '2rem' }} /><div class="skeleton" style={{ height: '90px', marginTop: '1rem' }} /><div class="skeleton" style={{ height: '90px', marginTop: '1rem' }} /></div>;
+  if (!S.ready) return <div class="main" aria-busy="true"><div class="skeleton" style={{ height: '52px', width: '60%', marginTop: '1.5rem' }} /><div class="skeleton" style={{ height: '200px', marginTop: '1.4rem' }} /><div class="skeleton" style={{ height: '120px', marginTop: '1rem' }} /><div class="skeleton" style={{ height: '120px', marginTop: '1rem' }} /></div>;
   const active = (p: string) => (p === '/' ? path === '/' || path === '' : path.startsWith(p));
   const subjActive = (sid: string) => path.startsWith(`/s/${sid}`);
+  const streak = streakDays();
+  const sideSubj = (sid: string, href: string, long: string, short: string, color: string, on: boolean, icon?: string) => (
+    <a href={href} class={on ? 'on' : ''} style={{ '--c': color } as any} aria-current={on ? 'page' : undefined}>
+      <span style={{ color: on ? undefined : color, display: 'grid', placeItems: 'center', width: '21px', height: '21px', fontSize: '1.1rem' }}><SubjectGlyph sid={sid} icon={icon} /></span>
+      <span class="lbl-long">{long}</span><span class="lbl-short">{short}</span>
+    </a>
+  );
   return (
     <div class="app">
       <nav class="side" aria-label="Main">
-        <div class="brand"><div class="logo">F</div>Finals Study</div>
-        {NAV.map(([p, ic, l]) => <a href={'#' + p} class={active(p) ? 'on' : ''}><Icon n={ic} />{l}</a>)}
+        <a class="brand" href="#/" aria-label="Finals Study home"><div class="logo">f</div><div class="brand-name">Finals Study<small>Exam preparation</small></div></a>
+        {NAV.map(([p, ic, l]) => <a href={'#' + p} class={active(p) ? 'on' : ''} aria-current={active(p) ? 'page' : undefined}><Icon n={ic} />{l}</a>)}
+        <hr />
         <div class="sec">Subjects</div>
-        <a href="#/s/aphg" class={subjActive('aphg') && !path.includes('/teacher') ? 'on' : ''}><span>{'\u{1F30D}'}</span>AP Human Geography</a>
-        <a href="#/s/aphg/teacher" class={path.includes('/teacher') ? 'on' : ''}><Icon n="star" />Teacher’s Guide</a>
-        <a href="#/s/ush2" class={subjActive('ush2') ? 'on' : ''}><span>{'\u{1F985}'}</span>U.S. History</a>
-        {S.customSubjects.map((s) => <a href={`#/s/${s.id}`} class={subjActive(s.id) ? 'on' : ''}><span>{s.icon}</span>{s.name}</a>)}
+        {sideSubj('aphg', '#/s/aphg', 'AP Human Geography', 'APHG', '#10b981', subjActive('aphg') && !path.includes('/teacher'))}
+        <a href="#/s/aphg/teacher" class={path.includes('/teacher') ? 'on' : ''}><Icon n="star" /><span class="lbl-long">Teacher’s Guide</span><span class="lbl-short">Teacher</span></a>
+        {sideSubj('ush2', '#/s/ush2', 'U.S. History', 'US Hist', '#f59e0b', subjActive('ush2'))}
+        {S.customSubjects.map((s) => sideSubj(s.id, `#/s/${s.id}`, s.name, s.short, s.color, subjActive(s.id), s.icon))}
+        <div class="side-foot">
+          <div class="streak-card"><span class="flame"><Icon n="flame" /></span><div><b>{streak}</b> day{streak === 1 ? '' : 's'}<div class="tiny muted">{streak ? 'Study streak — keep it going' : 'Study today to start a streak'}</div></div></div>
+        </div>
       </nav>
       <main class="main" key={path}><Page route={route} /></main>
       <nav class="bnav" aria-label="Tabs">

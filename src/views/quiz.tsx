@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { S, uid, recordAttempts, recordSession, unitById, units, allQuestions, useStore } from '../store';
+import { S, uid, recordAttempts, recordSession, unitById, units, allQuestions, useStore, subject } from '../store';
 import type { Attempt, Question, Session, Source, TeacherQuestion } from '../types';
 import { Icon, Prog, Ring, SourceChip, Top, Seg, Switch, shuffle, go, Empty, toast } from '../ui';
 import { sfx } from '../lib/fx';
@@ -148,34 +148,35 @@ export function QuizRunner({ items, mode, title, crumb, sid, sessionMode, backTo
   const answeredCount = Object.keys(sel).length;
   const timeStr = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
+  const right = !!q.answer && sel[q.id] === q.answer;
   return (
-    <div class="page">
-      <Top title={title} crumb={crumb} backTo={backTo} right={mode === 'exam' ? <span class={'chip ' + (remaining !== null && remaining < 60 ? 'bad' : 'acc')}><Icon n="clock" size={14} /> <span class="timer">{remaining !== null ? timeStr(remaining) : timeStr(elapsed)}</span></span> : undefined} />
-      <div class="row between small muted" style={{ marginBottom: '.4rem' }}>
-        <span>Question {i + 1} of {items.length}{q.num ? ` · #${q.num} in original` : ''}</span>
-        <button class="btn ghost sm" onClick={() => setShowNav(!showNav)}><Icon n="list" /> {mode === 'exam' ? `${answeredCount}/${items.length} answered` : 'Jump'}</button>
+    <div class="page narrow">
+      <Top title={title} crumb={crumb ?? subject(sid)?.name} backTo={backTo} right={mode === 'exam' ? <span class={'timer-pill' + (remaining !== null && remaining < 60 ? ' low' : '')}><Icon n="clock" size={15} /> <span class="timer">{remaining !== null ? timeStr(remaining) : timeStr(elapsed)}</span></span> : undefined} />
+      <div class="q-progress">
+        <span class="count">Question {i + 1} of {items.length}{q.num ? ` · #${q.num} in original` : ''}</span>
+        <Prog value={(i + 1) / items.length} />
+        <button class="btn ghost sm" onClick={() => setShowNav(!showNav)} aria-expanded={showNav}><Icon n="list" /> {mode === 'exam' ? `${answeredCount}/${items.length} answered` : 'Jump'}</button>
       </div>
-      <Prog value={(i + 1) / items.length} />
       {showNav && (
-        <div class="card flat" style={{ marginTop: '.8rem' }}>
+        <div class="card flat" style={{ marginBottom: '1rem', animation: 'pop var(--dur) var(--ease)' }}>
           <div class="qnav">{items.map((x, k) => {
             let c = '';
             if (mode !== 'exam' && locked[x.id] && x.answer) c = sel[x.id] === x.answer ? 'right' : 'wrong';
             else if (sel[x.id]) c = 'ans';
             return <button class={`${c} ${k === i ? 'cur' : ''} ${flags.has(x.id) ? 'flag' : ''}`} onClick={() => { setI(k); setShowNav(false); }}>{k + 1}</button>;
           })}</div>
-          {mode === 'exam' && <div class="tiny muted" style={{ marginTop: '.5rem' }}>Orange dot = flagged for review</div>}
+          {mode === 'exam' && <div class="tiny muted" style={{ marginTop: '.6rem' }}>Orange dot = flagged for review</div>}
         </div>
       )}
-      <div class="card" style={{ marginTop: '1rem' }}>
-        <div class="row between" style={{ marginBottom: '.6rem' }}>
-          <div class="row wrap grow" style={{ gap: '.35rem' }}>
-            <SourceChip source={q.source} />
-            {q.unit && <span class="chip">{unitById(q.subject, q.unit)?.title ?? q.unit}</span>}
-          </div>
+      <div class="card q-card" key={q.id} style={{ animation: 'pageIn calc(var(--dur) * 1.4) var(--ease) backwards' }}>
+        <div class="q-head">
+          <SourceChip source={q.source} />
+          {q.unit && <span class="chip">{unitById(q.subject, q.unit)?.title ?? q.unit}</span>}
+          {q.review && mode !== 'exam' && <span class="review-flag"><Icon n="alert" /> Needs review</span>}
+          <div class="grow" />
           {mode === 'exam' && <button class={'btn sm ' + (flags.has(q.id) ? 'pri' : '')} onClick={() => setFlags((f) => { const n = new Set(f); n.has(q.id) ? n.delete(q.id) : n.add(q.id); return n; })}><Icon n="flag" /> {flags.has(q.id) ? 'Flagged' : 'Flag'}</button>}
         </div>
-        {q.stimulus && <div class="stimulus small"><b>Source material:</b> {q.stimulus}</div>}
+        {q.stimulus && <div class="stimulus">{q.stimulus}</div>}
         <div class="qstem">{q.stem || <span class="muted">(Question text missing — see original document)</span>}</div>
         <div class="choices">
           {q.choices.map((c) => {
@@ -187,29 +188,35 @@ export function QuizRunner({ items, mode, title, crumb, sid, sessionMode, backTo
           })}
         </div>
         {mode !== 'exam' && !isLocked && q.clue && (clues[q.id]
-          ? <div class="clue small"><b>Clue:</b> {q.clue}</div>
-          : <button class="btn ghost sm clue-btn" onClick={() => setClues((c) => ({ ...c, [q.id]: true }))}><Icon n="sparkle" /> Show clue</button>)}
+          ? <div class="clue"><div class="fb-label"><Icon n="bulb" /> Clue</div>{q.clue}</div>
+          : <button class="btn sm clue-btn" onClick={() => setClues((c) => ({ ...c, [q.id]: true }))}><Icon n="bulb" /> Show clue</button>)}
         {mode !== 'exam' && isLocked && (
-          <div class={'feedback ' + (!q.answer ? '' : sel[q.id] === q.answer ? 'ok' : 'bad')} style={!q.answer ? { background: 'var(--warn-soft)' } : undefined}>
-            {!q.answer ? <b>No answer is available for this question yet.</b> : sel[q.id] === q.answer ? <b>Correct!</b> : <b>Not quite. The answer is {q.answer}.</b>}
-            {!q.answer && <div class="small">Add one in Teacher’s Study Guide › Review. This question was not scored.</div>}
-            {q.explanation && <div class="small" style={{ marginTop: '.35rem' }}>{q.explanation}</div>}
-            {q.tip && <div class="small" style={{ marginTop: '.35rem' }}><b>Memory tip:</b> {q.tip}</div>}
-            {q.terms && <div class="chips" style={{ marginTop: '.45rem' }}>{q.terms.map((t) => <span class="chip">{t}</span>)}</div>}
-            {q.note && <div class="tiny" style={{ marginTop: '.4rem', fontWeight: 600 }}>{q.note}</div>}
-            {q.review && <div class="tiny review-note"><b>Needs review:</b> {q.review}</div>}
+          <div class={'feedback ' + (!q.answer ? '' : right ? 'ok' : 'bad')} style={!q.answer ? { background: 'var(--warn-bg)', borderColor: 'var(--warn-line)' } : undefined} role="status">
+            <div class="fb-head">
+              {q.answer && <span class="fb-badge"><Icon n={right ? 'check' : 'x'} /></span>}
+              <div class="fb-title">{!q.answer ? 'No answer is available for this question yet.' : right ? 'Correct!' : `Not quite. The answer is ${q.answer}.`}</div>
+            </div>
+            <div class="fb-body">
+              {!q.answer && <div class="small">Add one in Teacher’s Study Guide › Review. This question was not scored.</div>}
+              {q.answer && !right && <div class="fb-answer"><b>{q.answer}.</b> {q.choices.find((c) => c.label === q.answer)?.text}</div>}
+              {q.explanation && <div class="fb-section"><div class="fb-label"><Icon n="book" /> Explanation</div>{q.explanation}</div>}
+              {q.tip && <div class="tip"><div class="fb-label"><Icon n="sparkle" /> Memory tip</div>{q.tip}</div>}
+              {q.terms && <div class="chips wrap">{q.terms.map((t) => <span class="chip"><Icon n="abc" /> {t}</span>)}</div>}
+              {q.note && <div class="tiny muted row" style={{ gap: '.35rem', fontWeight: 600 }}><Icon n="info" size={14} />{q.note}</div>}
+              {q.review && <div class="review-note"><Icon n="alert" /><div><b>Needs review:</b> {q.review}</div></div>}
+            </div>
           </div>
         )}
       </div>
       <div class="sticky-foot">
-        <button class="btn" disabled={i === 0} onClick={() => setI(i - 1)}><Icon n="back" /></button>
+        <button class="btn" disabled={i === 0} onClick={() => setI(i - 1)} aria-label="Previous question"><Icon n="back" /></button>
         {mode === 'exam' ? (
           <>
             <button class="btn grow" disabled={i === items.length - 1} onClick={next}>Next</button>
             <button class="btn pri" onClick={submit}>Submit</button>
           </>
         ) : (
-          <button class="btn pri grow" disabled={!isLocked} onClick={next}>{i === items.length - 1 ? 'Finish' : 'Next'}</button>
+          <button class="btn pri grow" disabled={!isLocked} onClick={next}>{i === items.length - 1 ? 'Finish' : 'Next'}{i < items.length - 1 && <Icon n="arrow" />}</button>
         )}
       </div>
     </div>
@@ -236,25 +243,26 @@ function Results({ items, sel, title, crumb, backTo, elapsed, onRetry, exam, sid
   const p = scored.length ? correct / scored.length : 0;
   const shown = items.filter((x) => filter === 'all' || (filter === 'wrong' ? x.answer && sel[x.id] !== x.answer : x.answer && sel[x.id] === x.answer));
   return (
-    <div class="page">
+    <div class="page narrow">
       <Top title="Results" crumb={crumb ?? title} backTo={backTo} />
-      <div class="hero">
-        <div class="row" style={{ gap: '1.1rem' }}>
-          <Ring value={p} size={96} stroke={9} />
-          <div class="grow">
-            <div class="result-big">{correct}/{scored.length}</div>
-            <div class="muted small">{Math.floor(elapsed / 60)}m {elapsed % 60}s{unscored ? ` · ${unscored} unscored (no answer key)` : ''}</div>
-            <div style={{ marginTop: '.3rem', fontWeight: 650 }}>{p >= 0.9 ? 'Excellent work!' : p >= 0.75 ? 'Solid — review the misses.' : p >= 0.5 ? 'Getting there. Focus on missed questions.' : 'Keep practicing — review the explanations below.'}</div>
+      <div class="hero rise">
+        <div class="row wrap" style={{ gap: '1.4rem' }}>
+          <Ring value={p} size={104} stroke={9} />
+          <div class="grow" style={{ minWidth: '180px' }}>
+            <div class="eyebrow">{exam ? 'Exam score' : 'Score'}</div>
+            <div class="result-big" style={{ marginTop: '.3rem' }}>{correct}/{scored.length}</div>
+            <div class="muted small" style={{ marginTop: '.4rem' }}>{Math.floor(elapsed / 60)}m {elapsed % 60}s{unscored ? ` · ${unscored} unscored (no answer key)` : ''}</div>
+            <div class="display" style={{ marginTop: '.5rem', fontSize: '1.15rem', fontWeight: 500 }}>{p >= 0.9 ? 'Excellent work!' : p >= 0.75 ? 'Solid — review the misses.' : p >= 0.5 ? 'Getting there. Focus on missed questions.' : 'Keep practicing — review the explanations below.'}</div>
           </div>
         </div>
-      </div>
-      <div class="row wrap" style={{ marginTop: '1rem' }}>
-        {onRetry && missed.length > 0 && <button class="btn pri" onClick={() => onRetry(missed)}><Icon n="refresh" /> Retry {missed.length} missed</button>}
-        <a class="btn" href={'#' + backTo}>Done</a>
+        <div class="row wrap" style={{ marginTop: '1.3rem', gap: '.5rem' }}>
+          {onRetry && missed.length > 0 && <button class="btn light" onClick={() => onRetry(missed)}><Icon n="refresh" /> Retry {missed.length} missed</button>}
+          <a class="btn" href={'#' + backTo}>Done</a>
+        </div>
       </div>
       {Object.keys(bd).length > 0 && (
         <>
-          <div class="section-title"><h2>Performance by unit</h2></div>
+          <div class="section-title"><div><div class="eyebrow">Breakdown</div><h2>Performance by unit</h2></div></div>
           <div class="card">
             {Object.entries(bd).map(([u, a]) => (
               <div class="bar-row"><span>{unitById(sid, u)?.title ?? 'Unassigned'}</span><Prog value={a.total ? a.correct / a.total : 0} ok={a.correct / a.total >= 0.75} /><b class="small">{a.correct}/{a.total}</b></div>
@@ -262,25 +270,30 @@ function Results({ items, sel, title, crumb, backTo, elapsed, onRetry, exam, sid
           </div>
         </>
       )}
-      <div class="section-title"><h2>Answer review</h2><Seg value={filter} onChange={setFilter} options={[['wrong', 'Missed'], ['right', 'Correct'], ['all', 'All']]} /></div>
+      <div class="section-title" style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}><div><div class="eyebrow">Review</div><h2>Answer review</h2></div><Seg value={filter} onChange={setFilter} options={[['wrong', `Missed (${missed.length})`], ['right', `Correct (${correct})`], ['all', 'All']]} /></div>
       <div class="col">
-        {shown.length === 0 && <div class="muted small">Nothing here.</div>}
+        {shown.length === 0 && <div class="card muted small">Nothing here.</div>}
         {shown.map((x) => {
           const k = items.indexOf(x);
           return (
             <div class="card">
-              <div class="row between small muted"><span>Q{k + 1}{x.num ? ` (#${x.num})` : ''}</span>{!x.answer ? <span class="chip warn">Unscored</span> : sel[x.id] === x.answer ? <span class="chip ok">Correct</span> : <span class="chip bad">{sel[x.id] ? 'Incorrect' : 'Unanswered'}</span>}</div>
-              <div style={{ fontWeight: 600, margin: '.4rem 0' }}>{x.stem}</div>
-              {x.choices.map((c) => (
-                <div class="small" style={{ padding: '.2rem 0', color: c.label === x.answer ? 'var(--ok)' : c.label === sel[x.id] ? 'var(--bad)' : undefined, fontWeight: c.label === x.answer || c.label === sel[x.id] ? 650 : 400 }}>
-                  {c.label}. {c.text} {c.label === x.answer ? '✓' : c.label === sel[x.id] ? '✗ your answer' : ''}
-                </div>
-              ))}
+              <div class="row between" style={{ marginBottom: '.6rem' }}><span class="q-num">Question {k + 1}{x.num ? ` · #${x.num}` : ''}</span>{!x.answer ? <span class="chip warn">Unscored</span> : sel[x.id] === x.answer ? <span class="chip ok">Correct</span> : <span class="chip bad">{sel[x.id] ? 'Incorrect' : 'Unanswered'}</span>}</div>
               {x.stimulus && <div class="stimulus tiny"><b>Source material:</b> {x.stimulus}</div>}
-              {x.explanation && <div class="small muted" style={{ marginTop: '.4rem' }}>{x.explanation}</div>}
-              {x.tip && <div class="small muted" style={{ marginTop: '.3rem' }}><b>Memory tip:</b> {x.tip}</div>}
-              {x.note && <div class="tiny" style={{ marginTop: '.3rem', fontWeight: 600 }}>{x.note}</div>}
-              {x.review && <div class="tiny review-note"><b>Needs review:</b> {x.review}</div>}
+              <div style={{ fontWeight: 600, margin: '.2rem 0 .7rem', lineHeight: 1.5 }}>{x.stem}</div>
+              <div class="col" style={{ gap: '.3rem' }}>
+                {x.choices.map((c) => {
+                  const isA = c.label === x.answer, isSel = c.label === sel[x.id];
+                  return (
+                    <div class="small row" style={{ alignItems: 'flex-start', gap: '.55rem', padding: '.45rem .6rem', borderRadius: '10px', background: isA ? 'var(--ok-bg)' : isSel ? 'var(--bad-bg)' : undefined, color: isA ? 'var(--ok)' : isSel ? 'var(--bad)' : 'var(--text-2)', fontWeight: isA || isSel ? 650 : 400 }}>
+                      <b style={{ minWidth: '1rem' }}>{c.label}</b><span class="grow">{c.text}</span><span class="tiny" style={{ whiteSpace: 'nowrap' }}>{isA ? '✓ answer' : isSel ? '✗ yours' : ''}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              {x.explanation && <div class="fb-section" style={{ marginTop: '.8rem', background: 'var(--surface-2)' }}><div class="fb-label"><Icon n="book" /> Explanation</div>{x.explanation}</div>}
+              {x.tip && <div class="tip" style={{ marginTop: '.6rem' }}><div class="fb-label"><Icon n="sparkle" /> Memory tip</div>{x.tip}</div>}
+              {x.note && <div class="tiny muted" style={{ marginTop: '.6rem', fontWeight: 600 }}>{x.note}</div>}
+              {x.review && <div class="review-note" style={{ marginTop: '.6rem' }}><Icon n="alert" /><div><b>Needs review:</b> {x.review}</div></div>}
             </div>
           );
         })}
@@ -315,17 +328,27 @@ export function QuizSetup({ sid, route }: { sid: string; route: string }) {
   if (run) return <QuizRunner key={key} items={run} mode="practice" title="Practice Quiz" crumb={undefined} sid={sid} sessionMode="quiz" backTo={`/s/${sid}`} onRetry={(m) => { setRun(shuffle(m)); setKey(key + 1); }} />;
   return (
     <div class="page">
-      <Top title="Practice Quiz" crumb="Multiple choice" backTo={`/s/${sid}`} />
-      <div class="card col">
+      <Top title="Practice Quiz" crumb={`${subject(sid)?.short ?? ''} · Multiple choice`} backTo={`/s/${sid}`} />
+      <div class="setup-grid">
+      <div class="card col" style={{ gap: '1.1rem' }}>
         <div class="field">Units<UnitChips sid={sid} value={us} onChange={setUs} /></div>
         <div class="field">Difficulty<Seg value={diff} onChange={setDiff} options={[['0', 'Any'], ['1', 'Easy'], ['2', 'Medium'], ['3', 'Hard']]} /></div>
-        <label class="field">Questions: {Math.min(count, available)} of {available} available
+        <label class="field"><span class="row between"><span>Questions</span><span class="tiny">{available} available</span></span><span class="big-num" style={{ color: 'var(--text)' }}>{Math.min(count, available)}</span>
           <input type="range" min={1} max={Math.max(1, available)} value={Math.min(count, available)} onInput={(e) => setCount(Number((e.target as HTMLInputElement).value))} />
         </label>
-        <div class="row between"><span class="small">Include questions generated from your uploads</span><Switch on={gen} onChange={setGen} label="Include generated" /></div>
-        <div class="row between"><span class="small">Only questions I missed last time</span><Switch on={missed} onChange={setMissed} label="Only missed" /></div>
-        <button class="btn pri block" disabled={!available} onClick={() => setRun(pickQuestions(sid, { units: us, difficulty: Number(diff), count, includeGenerated: gen, onlyMissed: missed }).map((q) => fromQuestion(q)))}><Icon n="play" /> Start quiz</button>
-        <div class="tiny muted">Tip: on a keyboard press A–D (or 1–4) to answer and Enter for next. {subjName ? '' : ''}</div>
+        <div><div class="set-row"><span class="lbl">Include generated questions<small>Made from documents you uploaded</small></span><Switch on={gen} onChange={setGen} label="Include generated" /></div>
+        <div class="set-row"><span class="lbl">Only questions I missed<small>Based on your most recent answers</small></span><Switch on={missed} onChange={setMissed} label="Only missed" /></div></div>
+        <button class="btn pri block lg" disabled={!available} onClick={() => setRun(pickQuestions(sid, { units: us, difficulty: Number(diff), count, includeGenerated: gen, onlyMissed: missed }).map((q) => fromQuestion(q)))}><Icon n="play" /> Start quiz</button>
+      </div>
+      <div class="col">
+        <div class="card flat small col" style={{ gap: '.6rem' }}>
+          <div class="eyebrow">How it works</div>
+          <div class="row" style={{ alignItems: 'flex-start' }}><span class="chip ok"><Icon n="check" /></span><span>Instant feedback with an explanation after every answer.</span></div>
+          <div class="row" style={{ alignItems: 'flex-start' }}><span class="chip warn"><Icon n="bulb" /></span><span>Stuck? Reveal a clue before you answer.</span></div>
+          <div class="row" style={{ alignItems: 'flex-start' }}><span class="chip" style={{ color: 'var(--tip)' }}><Icon n="sparkle" /></span><span>Memory tips help the idea stick.</span></div>
+          <div class="tiny muted">Keyboard: <span class="kbd">A</span>–<span class="kbd">D</span> or <span class="kbd">1</span>–<span class="kbd">4</span> to answer, <span class="kbd">Enter</span> for next. {subjName ? '' : ''}</div>
+        </div>
+      </div>
       </div>
     </div>
   );
@@ -343,16 +366,23 @@ export function ExamSetup({ sid }: { sid: string }) {
   if (run) return <QuizRunner items={run} mode="exam" title="Practice Exam" sid={sid} sessionMode="exam" backTo={`/s/${sid}`} timeLimitSec={timed ? mins * 60 : undefined} />;
   return (
     <div class="page">
-      <Top title="Practice Exam" crumb="Answers hidden until you submit" backTo={`/s/${sid}`} />
-      <div class="card col">
+      <Top title="Practice Exam" crumb={`${subject(sid)?.short ?? ''} · Answers hidden until you submit`} backTo={`/s/${sid}`} />
+      <div class="setup-grid">
+      <div class="card col" style={{ gap: '1.1rem' }}>
         <div class="field">Coverage<UnitChips sid={sid} value={us} onChange={setUs} /></div>
-        <label class="field">Questions: {Math.min(count, available)} of {available}
+        <label class="field"><span class="row between"><span>Questions</span><span class="tiny">{available} available</span></span><span class="big-num" style={{ color: 'var(--text)' }}>{Math.min(count, available)}</span>
           <input type="range" min={1} max={Math.max(1, available)} value={Math.min(count, available)} onInput={(e) => setCount(Number((e.target as HTMLInputElement).value))} />
         </label>
-        <div class="row between"><span class="small">Timed</span><Switch on={timed} onChange={setTimed} label="Timed" /></div>
-        {timed && <label class="field">Time limit (minutes)<input type="number" min={1} max={240} value={mins} onInput={(e) => setMins(Math.max(1, Number((e.target as HTMLInputElement).value) || 1))} /></label>}
-        <div class="row between"><span class="small">Include generated questions</span><Switch on={gen} onChange={setGen} label="Include generated" /></div>
-        <button class="btn pri block" disabled={!available} onClick={() => setRun(pickQuestions(sid, { units: us, difficulty: 0, count, includeGenerated: gen }).map((q) => fromQuestion(q)))}><Icon n="exam" /> Begin exam</button>
+        <div><div class="set-row"><span class="lbl">Timed<small>Auto-submits when time runs out</small></span><Switch on={timed} onChange={setTimed} label="Timed" /></div>
+        {timed && <div class="set-row"><span class="lbl">Time limit (minutes)</span><input type="number" min={1} max={240} value={mins} style={{ width: '96px' }} onInput={(e) => setMins(Math.max(1, Number((e.target as HTMLInputElement).value) || 1))} /></div>}
+        <div class="set-row"><span class="lbl">Include generated questions<small>Made from documents you uploaded</small></span><Switch on={gen} onChange={setGen} label="Include generated" /></div></div>
+        <button class="btn pri block lg" disabled={!available} onClick={() => setRun(pickQuestions(sid, { units: us, difficulty: 0, count, includeGenerated: gen }).map((q) => fromQuestion(q)))}><Icon n="exam" /> Begin exam</button>
+      </div>
+      <div class="card flat small col" style={{ gap: '.6rem' }}>
+        <div class="eyebrow">Exam conditions</div>
+        <div>Answers and explanations stay hidden until you submit. Flag questions to revisit them from the question grid. Unanswered questions count as incorrect.</div>
+        <div class="tiny muted">Your score and a per-unit breakdown are saved to Progress.</div>
+      </div>
       </div>
     </div>
   );

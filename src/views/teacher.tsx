@@ -56,7 +56,7 @@ export function TeacherHome() {
 
       {!docs.length && !tq.length ? (
         <div class="card center col" style={{ alignItems: 'center', padding: '2rem 1.2rem' }}>
-          <div style={{ fontSize: '2.6rem' }}>{'\u{1F4DD}'}</div>
+          <div class="li-ico" style={{ width: '64px', height: '64px', borderRadius: '20px', background: 'var(--ok-bg)', color: 'var(--ok)', borderColor: 'var(--ok-line)' }}><Icon n="star" size={28} /></div>
           <h2>Upload your teacher’s question sheet</h2>
           <p class="muted small" style={{ maxWidth: '460px' }}>PDF, Word (.docx), PowerPoint, or text. Every question and answer choice is extracted with its original wording and order. Anything unclear is flagged for you to review — nothing is silently skipped. Processing happens entirely on this device.</p>
           <button class="btn pri" onClick={() => fileRef.current?.click()}><Icon n="upload" /> Choose file</button>

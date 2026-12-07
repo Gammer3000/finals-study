@@ -80,3 +80,25 @@ export function streakDays(): number {
 }
 
 export function cardsReviewedCount() { return Object.values(S.cardState).filter((c) => c.last).length; }
+
+const dayStart = (offset = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - offset); return d.getTime(); };
+
+/** Today's activity: questions answered (and correct) and distinct flashcards reviewed since midnight. */
+export function todayStats() {
+  const t0 = dayStart();
+  const as = S.attempts.filter((a) => a.ts >= t0);
+  const cards = Object.values(S.cardState).filter((c) => c.last && c.last >= t0).length;
+  return { answered: as.length, correct: as.filter((a) => a.correct).length, cards, items: as.length + cards };
+}
+
+/** Study items (answers + card reviews + sessions) for each of the last `n` days, oldest first. */
+export function activityByDay(n = 7) {
+  const out: { ts: number; count: number }[] = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const a = dayStart(i), b = a + 86400000;
+    const inDay = (ts?: number) => !!ts && ts >= a && ts < b;
+    const count = S.attempts.filter((x) => inDay(x.ts)).length + Object.values(S.cardState).filter((c) => inDay(c.last)).length + S.sessions.filter((s) => inDay(s.ts)).length;
+    out.push({ ts: a, count });
+  }
+  return out;
+}
