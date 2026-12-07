@@ -1,6 +1,6 @@
 // Finals Study service worker: precache app shell, offline-first for app files.
-const CACHE = 'fs-2.0.0-a370d002cb';
-const FILES = ["./","./assets/chunk-4BOBZ47E.js","./assets/chunk-DY6CHWYP.js","./assets/fraunces-latin-opsz-normal-5YJQ66G4.woff2","./assets/fraunces-latin-wght-italic-BKRU3QEO.woff2","./assets/inter-latin-wght-normal-NRMW37G5.woff2","./assets/main-T4O7TC72.js","./assets/main-XXZCT3VB.css","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./manifest.webmanifest","./pdf.worker.min.mjs","./index.html"];
+const CACHE = 'fs-2.1.0-d6617c0324';
+const FILES = ["./","./assets/chunk-4BOBZ47E.js","./assets/chunk-DY6CHWYP.js","./assets/fraunces-latin-opsz-normal-5YJQ66G4.woff2","./assets/fraunces-latin-wght-italic-BKRU3QEO.woff2","./assets/inter-latin-wght-normal-NRMW37G5.woff2","./assets/main-QIWWDOMW.js","./assets/main-XXZCT3VB.css","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./manifest.webmanifest","./pdf.worker.min.mjs","./index.html"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

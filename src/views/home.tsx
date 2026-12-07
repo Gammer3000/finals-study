@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from 'preact/hooks';
-import { S, useStore, allSubjects, saveSettings, units, allCards, saveCustomSubject, deleteCustomSubject, uid, resetProgress, loadAll, subject } from '../store';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { S, useStore, allSubjects, saveSettings, units, allCards, saveCustomSubject, deleteCustomSubject, uid, resetProgress, loadAll, subject, markBackedUp } from '../store';
 import { Icon, Top, Ring, Prog, Empty, Seg, Switch, toast, fmtDate, highlight, Modal, go, SubjectGlyph, SubjectArt } from '../ui';
 import { subjectProgress, unitStats, weakAreas, pct, streakDays, todayStats, activityByDay } from '../lib/stats';
-import { exportAll, restoreAll, validateBackup, requestPersistence } from '../db';
+import { exportAll, restoreAll, validateBackup, requestPersistence, getSafetySnapshot } from '../db';
 import { snippet } from './library';
 import { cardsDueCount } from './flashcards';
 import { APP_VERSION } from '../version';
@@ -39,7 +39,6 @@ export function Home() {
         </div>
         <span class={'streak-pill' + (streak ? '' : ' cold')} title="Consecutive days studied"><Icon n="flame" />{streak} day{streak === 1 ? '' : 's'}</span>
       </header>
-      {S.storageError && <div class="banner bad" style={{ marginBottom: '1rem' }}>{S.storageError}</div>}
 
       <div class="dash-top rise">
         <section class="hero cont" aria-label="Continue studying">
@@ -262,7 +261,7 @@ export function Settings({ route }: { route: string }) {
       } else {
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       }
-      await saveSettings({ ...S.settings }); localStorage.setItem('lastBackup', String(Date.now()));
+      await markBackedUp();
       toast('Backup exported');
     } catch (e: any) { toast('Export failed: ' + e.message); }
     setBusy('');
@@ -277,7 +276,16 @@ export function Settings({ route }: { route: string }) {
     } catch (e: any) { alert('Restore failed: ' + e.message); }
     setBusy('');
   }
-  const lastBackup = Number(localStorage.getItem('lastBackup') || 0);
+  const lastBackup = S.lastBackup;
+  const [snap, setSnap] = useState<{ at: number; reason?: string } | null>(null);
+  useEffect(() => { getSafetySnapshot().then((x) => setSnap(x ? { at: x.at, reason: x.reason } : null)).catch(() => {}); }, [busy, S.attempts.length]);
+  async function undoSnapshot() {
+    const x = await getSafetySnapshot(); if (!x) return;
+    if (!confirm(`Put back your data from before the last ${x.reason === 'reset' ? 'progress reset' : 'restore'} (${fmtDate(x.at)})? Your current data is saved as a new snapshot first, so this can be undone too. Uploaded files are kept.`)) return;
+    setBusy('Restoring…');
+    try { await restoreAll(x.data, 'replace'); await loadAll(); applyTheme(); toast('Previous data restored'); } catch (e: any) { alert('Could not restore: ' + e.message); }
+    setBusy('');
+  }
 
   return (
     <div class="page">
@@ -307,7 +315,7 @@ export function Settings({ route }: { route: string }) {
 
       <div class="section-title"><div><div class="eyebrow">Your data</div><h2>Data & backup</h2></div></div>
       <div class="card col">
-        <div class="small muted">Everything is stored privately on this device (IndexedDB). {est}</div>
+        <div class="small muted">Your progress, settings and uploads are stored only in this browser on this device (IndexedDB). Each browser profile and each device has its own separate data — nothing is shared or synced. {est}</div>
         <div class="small">{lastBackup ? `Last export: ${fmtDate(lastBackup)}` : 'You haven’t exported a backup yet.'}</div>
         <div class="row wrap">
           <button class="btn pri" onClick={() => doExport(true)}><Icon n="download" /> Export backup (with files)</button>
@@ -319,7 +327,8 @@ export function Settings({ route }: { route: string }) {
           <button class="btn" onClick={() => { (fileRef.current as any).mode = 'merge'; fileRef.current?.click(); }}>Restore (merge)</button>
         </div>
         <button class="btn ghost sm" onClick={async () => toast((await requestPersistence()) ? 'Storage marked persistent' : 'Browser did not grant persistent storage (data is still saved)')}>Request persistent storage</button>
-        <button class="btn danger sm" onClick={async () => { if (confirm('Reset all progress (answers, sessions, flashcard schedule, learned vocab)? Uploaded files, teacher questions and cards are kept.')) { await resetProgress(); toast('Progress reset'); } }}>Reset progress</button>
+        {snap && <button class="btn sm" onClick={undoSnapshot}><Icon n="refresh" /> Undo last {snap.reason === 'reset' ? 'progress reset' : 'restore'} ({fmtDate(snap.at)})</button>}
+        <button class="btn danger sm" onClick={async () => { if (confirm('Reset all progress (answers, sessions, flashcard schedule, learned vocab)? Uploaded files, teacher questions and cards are kept. A snapshot is saved first so you can undo this.')) { setBusy('Resetting…'); try { await resetProgress(); toast('Progress reset — you can undo this below'); } catch (e: any) { alert('Reset failed, nothing was changed: ' + e.message); } setBusy(''); } }}>Reset progress</button>
       </div>
 
       <div class="section-title"><div><div class="eyebrow">Offline app</div><h2>Install on iPhone</h2></div></div>
@@ -333,7 +342,7 @@ export function Settings({ route }: { route: string }) {
       </div>
 
       <div class="section-title"><div><div class="eyebrow">Trust</div><h2>Privacy</h2></div></div>
-      <div class="card small muted">Uploaded documents are processed entirely on this device. Finals Study has no server, no account and no analytics, and never sends your files to any AI service. Answers the app determines on its own are always labeled as unverified.</div>
+      <div class="card small muted">Uploaded documents are processed entirely on this device. Finals Study has no server, no account and no analytics: your study data and files never leave this browser, and are never sent to any AI service. Other people using Finals Study — or another browser profile on this computer — have their own separate data and cannot see yours. The built-in questions and vocabulary are the same for everyone and are never changed by your edits. Answers the app determines on its own are always labeled as unverified.</div>
       <p class="tiny muted center" style={{ marginTop: '1.5rem' }}>Finals Study v{APP_VERSION}</p>
       {addOpen && <AddSubject onClose={() => { setAddOpen(false); if (route.includes('add=1')) go('/settings', true); }} />}
     </div>

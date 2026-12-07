@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
 import './styles.css';
-import { S, loadAll, useStore, saveSettings, subject, subscribe } from './store';
+import { S, loadAll, useStore, saveSettings, subject, subscribe, storageProblem, retryPending } from './store';
 import { useRoute, Icon, ToastHost, Empty, SubjectGlyph } from './ui';
 import { streakDays } from './lib/stats';
 import { Home, Progress, Search, Settings, applyTheme } from './views/home';
@@ -76,7 +76,19 @@ function App() {
           <div class="streak-card"><span class="flame"><Icon n="flame" /></span><div><b>{streak}</b> day{streak === 1 ? '' : 's'}<div class="tiny muted">{streak ? 'Study streak — keep it going' : 'Study today to start a streak'}</div></div></div>
         </div>
       </nav>
-      <main class="main" key={path}><Page route={route} /></main>
+      <main class="main" key={path}>
+        {storageProblem() && (
+          <div class="banner bad" role="alert" data-testid="storage-banner" style={{ marginBottom: '1rem' }}>
+            <div class="row" style={{ alignItems: 'flex-start', gap: '.6rem' }}><span style={{ color: 'var(--bad)', display: 'grid' }}><Icon n="alert" /></span><span class="grow small">{storageProblem()}</span></div>
+            {(S.needsReload || S.unsaved > 0) && (
+              <div class="row wrap" style={{ gap: '.5rem', marginTop: '.7rem', paddingLeft: '1.85rem' }}>
+                {S.needsReload ? <button class="btn sm" onClick={() => location.reload()}>Reload</button> : <><button class="btn sm" onClick={() => retryPending()}>Retry saving</button><a class="btn sm ghost" href="#/settings">Export backup</a></>}
+              </div>
+            )}
+          </div>
+        )}
+        <Page route={route} />
+      </main>
       <nav class="bnav" aria-label="Tabs">
         {NAV.map(([p, ic, l]) => <a href={'#' + p} class={active(p) ? 'on' : ''} aria-current={active(p) ? 'page' : undefined}><Icon n={ic} />{l}</a>)}
       </nav>
