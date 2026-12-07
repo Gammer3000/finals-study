@@ -1,0 +1,64 @@
+[
+ {
+  "section": "B (follow-up). Do malformed rows break screens?",
+  "id": "B11b",
+  "name": "screens after restoring B11",
+  "pass": false,
+  "detail": {
+   "broken": [
+    {
+     "r": "/s/aphg/weak",
+     "h1": 0,
+     "err": "Cannot read properties of undefined (reading 'startsWith')"
+    },
+    {
+     "r": "/weak",
+     "h1": 0,
+     "err": "Cannot read properties of undefined (reading 'startsWith')"
+    },
+    {
+     "r": "/s/aphg/teacher",
+     "h1": 0,
+     "err": "Cannot read properties of undefined (reading 'startsWith')"
+    }
+   ],
+   "theme": "dark/#ec4899"
+  }
+ },
+ {
+  "section": "B (follow-up). Do malformed rows break screens?",
+  "id": "B12b",
+  "name": "screens after restoring B12",
+  "pass": true,
+  "detail": {
+   "broken": [],
+   "theme": "dark/#ec4899"
+  }
+ },
+ {
+  "section": "B (follow-up). Do malformed rows break screens?",
+  "id": "B13b",
+  "name": "screens after restoring B13",
+  "pass": true,
+  "detail": {
+   "broken": [],
+   "theme": "light/#6366f1"
+  }
+ },
+ {
+  "section": "B (follow-up). Do malformed rows break screens?",
+  "id": "B14b",
+  "name": "file entry without data: what got stored",
+  "pass": null,
+  "detail": {
+   "storedInsteadOfFile": {
+    "type": "text/html;charset=utf-8",
+    "size": 335,
+    "head": "<!DOCTYPE HTML>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"utf-8\">\n     "
+   },
+   "requestsDuringRestore": [
+    "http://127.0.0.1:8090/undefined"
+   ]
+  }
+ }
+]

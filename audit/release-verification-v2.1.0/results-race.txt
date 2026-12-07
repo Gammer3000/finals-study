@@ -1,0 +1,10 @@
+after failure: unsaved = 1
+writes executed (in order): attempts:A, attempts:A, attempts:B, attempts:C
+saved records: attempts:A, attempts:B, attempts:C
+unsaved counter = 0 | in-memory attempts = A,B,C
+{"test":"Q1","lost":[],"unsaved":0,"calls":["attempts:A","attempts:A","attempts:B","attempts:C"]}
+{"test":"Q2","lost":[],"unsaved":0,"calls":["attempts:D","attempts:D","attempts:E"]}
+{"test":"Q3","lost":["G"],"unsavedCounter":0,"calls":["attempts:F","attempts:F","attempts:H"]}
+{"test":"Q3-retry","retryReportsAllSaved":true,"lostAfterRetry":["G"],"unsaved":0}
+{"test":"Q4","lost":[],"unsaved":0,"calls":["attempts:I","attempts:I","attempts:K","attempts:J"]}
+{"test":"Q5","inMemory":"sepia","onDisk":"sepia","calls":["kv:settings","kv:settings","kv:settings","kv:settings"]}

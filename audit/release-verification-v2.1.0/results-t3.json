@@ -1,0 +1,198 @@
+[
+ {
+  "section": "D. Real IndexedDB quota failures (Chromium storage-quota override)",
+  "id": "D1",
+  "name": "uploading a 2 MB file with storage full: warning shown, nothing half-saved",
+  "pass": true,
+  "detail": {
+   "banner": "1 change not saved yet. Your device is out of storage space for Finals Study. Your progress is kept on this screen — retry, or export a backup before closing. Retry saving Export backup",
+   "docs": 4
+  }
+ },
+ {
+  "section": "D. Real IndexedDB quota failures (Chromium storage-quota override)",
+  "id": "D5",
+  "name": "export still works while storage is full",
+  "pass": true,
+  "detail": {
+   "blobs": 4
+  }
+ },
+ {
+  "section": "D. Real IndexedDB quota failures (Chromium storage-quota override)",
+  "id": "D3",
+  "name": "restore while storage is full: rejected and nothing partially overwritten",
+  "pass": true,
+  "detail": {
+   "changed": [],
+   "alert": [
+    "Restore failed: "
+   ]
+  }
+ },
+ {
+  "section": "D. Real IndexedDB quota failures (Chromium storage-quota override)",
+  "id": "D4",
+  "name": "reset while storage is full: refused with a message, nothing cleared",
+  "pass": true,
+  "detail": {
+   "attempts": 13,
+   "dialogs": [
+    "Reset all progress (answers, sessions, flashcard schedule, learned vocab)? Uploaded files, teacher q",
+    "Reset failed, nothing was changed: "
+   ]
+  }
+ },
+ {
+  "section": "D. Real IndexedDB quota failures (Chromium storage-quota override)",
+  "id": "D2",
+  "name": "after space is freed, Retry saves the queued upload byte-identical",
+  "pass": true,
+  "detail": {
+   "big": {
+    "sha": "18443e823357025c6dfeb83a65ca98471c6851234a9191984cb1d8d5465e4cd8",
+    "size": 2000000,
+    "type": "image/png"
+   },
+   "banner": null
+  }
+ },
+ {
+  "section": "D. Real IndexedDB quota failures (Chromium storage-quota override)",
+  "id": "D6",
+  "name": "two settings changes made while full are saved in order (latest wins)",
+  "pass": true,
+  "detail": {
+   "theme": "light",
+   "accent": "#10b981"
+  }
+ },
+ {
+  "section": "D. Real IndexedDB quota failures (Chromium storage-quota override)",
+  "id": "D8",
+  "name": "leaving with unsaved answers: browser “leave page?” warning shown; if the user leaves anyway the unsaved answers are lost",
+  "pass": null,
+  "detail": {
+   "bannerBeforeLeaving": "3 changes not saved yet. Your device is out of storage space for Finals Study. Your progress is kept on this screen — retry, or export a backup before closing. Retry saving Export backup",
+   "beforeunloadPrompt": 1,
+   "attemptsBefore": 13,
+   "attemptsAfterReload": 13
+  }
+ },
+ {
+  "section": "D. Real IndexedDB quota failures (Chromium storage-quota override)",
+  "id": "D9",
+  "name": "undo while storage is full: refused cleanly, nothing changed",
+  "pass": true,
+  "detail": {
+   "alerts": [
+    "Put back your data from before the last restore (Today 10:22 PM)? Your current data is saved as a new snapshot first, so",
+    "Could not restore: "
+   ]
+  }
+ },
+ {
+  "section": "E. Interrupted writes and recovery",
+  "id": "E1",
+  "name": "reset interrupted part-way: is the outcome consistent and the message accurate?",
+  "pass": null,
+  "detail": {
+   "message": [
+    "Reset all progress (answers, sessions, flashcard schedule, learned vocab)? Uploaded files, teacher questions a",
+    "Reset failed, nothing was changed: Simulated failure"
+   ],
+   "dbAfter": {
+    "attempts": 0,
+    "sessions": 0,
+    "cardState": 3,
+    "vocabLearned": 1
+   },
+   "before": {
+    "attempts": 13,
+    "sessions": 1,
+    "cardState": 3,
+    "vocabLearned": 1
+   }
+  }
+ },
+ {
+  "section": "E. Interrupted writes and recovery",
+  "id": "E1b",
+  "name": "undo recovers the partially reset data",
+  "pass": true,
+  "detail": {
+   "undoOffered": 1,
+   "attempts": 13
+  }
+ },
+ {
+  "section": "E. Interrupted writes and recovery",
+  "id": "E2",
+  "name": "file write fails after the document record was saved, user leaves: document record without its file remains",
+  "pass": false,
+  "detail": {
+   "docsWithoutFile": [
+    "answer_key.txt"
+   ]
+  }
+ },
+ {
+  "section": "E. Interrupted writes and recovery",
+  "id": "E2b",
+  "name": "library still works with that half-saved document",
+  "pass": true
+ },
+ {
+  "section": "E. Interrupted writes and recovery",
+  "id": "E3-150",
+  "name": "tab closed 150 ms into restoring a 40 MB backup",
+  "pass": true,
+  "detail": {
+   "state": "old data intact",
+   "attempts": 13,
+   "docs": 4,
+   "blobs": 4
+  }
+ },
+ {
+  "section": "E. Interrupted writes and recovery",
+  "id": "E3-600",
+  "name": "tab closed 600 ms into restoring a 40 MB backup",
+  "pass": true,
+  "detail": {
+   "state": "new data complete",
+   "attempts": 5,
+   "docs": 5,
+   "blobs": 5
+  }
+ },
+ {
+  "section": "E. Interrupted writes and recovery",
+  "id": "E3-1500",
+  "name": "tab closed 1500 ms into restoring a 40 MB backup",
+  "pass": true,
+  "detail": {
+   "state": "new data complete",
+   "attempts": 5,
+   "docs": 5,
+   "blobs": 5
+  }
+ },
+ {
+  "section": "E. Interrupted writes and recovery",
+  "id": "E4",
+  "name": "answer, then browser closed immediately: answer survives",
+  "pass": true
+ },
+ {
+  "section": "G. Export path on iPhone (share sheet) — logic check in Chromium",
+  "id": "G8",
+  "name": "user cancels the iPhone share sheet: app must not claim a backup was made",
+  "pass": false,
+  "detail": {
+   "lastBackupRecorded": true,
+   "toastShown": true,
+   "settingsLine": "Last export: Today 10:22 PM"
+  }
+ }
+]

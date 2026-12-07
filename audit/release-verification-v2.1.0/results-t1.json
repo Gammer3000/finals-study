@@ -1,0 +1,192 @@
+[
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "H1",
+  "name": "uploaded files stored byte-identical to the originals",
+  "pass": true,
+  "detail": {
+   "stored": 4
+  }
+ },
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "H2",
+  "name": "export with files contains every file",
+  "pass": true,
+  "detail": {
+   "blobs": 4,
+   "bytes": 124453
+  }
+ },
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "H3",
+  "name": "export without files contains no file data",
+  "pass": true,
+  "detail": {
+   "bytes": 12323
+  }
+ },
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "H4",
+  "name": "after restore in another profile: all files present, byte-identical, same MIME type",
+  "pass": true,
+  "detail": {
+   "a": {
+    "dmxdt4ajoaeocdp": {
+     "sha": "8907d2b6c7220716131592064354c02cf45803507e94dc1c74fe192c6c911075",
+     "size": 522,
+     "type": "text/plain"
+    },
+    "dmxdt4ak6vwqgdl": {
+     "sha": "1c38c8a2f202d4a2972f6ffdf3aba6e8e23b1031a5fd68a6672a95b8e84dff18",
+     "size": 28362,
+     "type": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    },
+    "dmxdt4akf2c1uz9": {
+     "sha": "2a783d94706cfa499565374464093fd847a52af0d52510c1812101c1817a1120",
+     "size": 17329,
+     "type": "application/pdf"
+    },
+    "dmxdt4btyd0mtyo": {
+     "sha": "dc5cd8d2c8cb1c3ee240b426721dd4f13e5c3a22e1bd5bbeb42a3bd04de975e7",
+     "size": 37484,
+     "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   },
+   "b": {
+    "dmxdt4ajoaeocdp": {
+     "sha": "8907d2b6c7220716131592064354c02cf45803507e94dc1c74fe192c6c911075",
+     "size": 522,
+     "type": "text/plain"
+    },
+    "dmxdt4ak6vwqgdl": {
+     "sha": "1c38c8a2f202d4a2972f6ffdf3aba6e8e23b1031a5fd68a6672a95b8e84dff18",
+     "size": 28362,
+     "type": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    },
+    "dmxdt4akf2c1uz9": {
+     "sha": "2a783d94706cfa499565374464093fd847a52af0d52510c1812101c1817a1120",
+     "size": 17329,
+     "type": "application/pdf"
+    },
+    "dmxdt4btyd0mtyo": {
+     "sha": "dc5cd8d2c8cb1c3ee240b426721dd4f13e5c3a22e1bd5bbeb42a3bd04de975e7",
+     "size": 37484,
+     "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }
+   }
+  }
+ },
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "G1",
+  "name": "replace-restore into another profile reproduces every store exactly",
+  "pass": true,
+  "detail": {
+   "differing": [],
+   "dialogs": [
+    {
+     "type": "confirm",
+     "msg": "Replace ALL current data with this backup? A safety snapshot of your current data (without files) is kept."
+    }
+   ]
+  }
+ },
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "G2",
+  "name": "restored profile renders with no errors",
+  "pass": true,
+  "detail": {
+   "h1": 1,
+   "skeleton": 0,
+   "errors": []
+  }
+ },
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "G3",
+  "name": "restored document viewer opens",
+  "pass": true
+ },
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "G4",
+  "name": "same backup restores identically into an iPhone-emulated profile (Chromium engine, not Safari)",
+  "pass": true
+ },
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "G5",
+  "name": "merge keeps existing answers and adds the backup’s",
+  "pass": true,
+  "detail": {
+   "before": 2,
+   "backup": 13,
+   "after": 15
+  }
+ },
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "G6",
+  "name": "backup without files into a new device: documents listed, original files absent (expected)",
+  "pass": true
+ },
+ {
+  "section": "H. Uploaded files survive backup/restore (v2.1.0 → v2.1.0, separate profiles)",
+  "id": "G7",
+  "name": "document without its file opens without crashing",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "section": "I. Undo of restore and reset",
+  "id": "I1",
+  "name": "undo after a restore brings back the previous answers and document list",
+  "pass": true
+ },
+ {
+  "section": "I. Undo of restore and reset",
+  "id": "I2",
+  "name": "undo after a restore-with-files brings back the user’s own uploaded file",
+  "pass": false,
+  "detail": {
+   "ownFileBefore": {
+    "sha": "5b33af1db46c700720386bf28ed7b45c5d9f377fa09c8a94451ad3206e692e3e",
+    "size": 272,
+    "type": "text/plain"
+   },
+   "ownFileAfterUndo": null,
+   "blobsAfterUndo": 4,
+   "undoDialog": [
+    {
+     "type": "confirm",
+     "msg": "Put back your data from before the last restore (Today 9:53 PM)? Your current data is saved as a new snapshot first, so this can be undone too. Uploaded files are kept."
+    }
+   ]
+  }
+ },
+ {
+  "section": "I. Undo of restore and reset",
+  "id": "I3",
+  "name": "reset clears answers/sessions/card schedule/learned vocab only",
+  "pass": true
+ },
+ {
+  "section": "I. Undo of restore and reset",
+  "id": "I4",
+  "name": "undo reset restores everything exactly (incl. files untouched)",
+  "pass": true
+ },
+ {
+  "section": "I. Undo of restore and reset",
+  "id": "I5",
+  "name": "only the most recent operation can be undone (single snapshot)",
+  "pass": null,
+  "detail": [
+   "Undo last restore (Today 9:54 PM)"
+  ]
+ }
+]

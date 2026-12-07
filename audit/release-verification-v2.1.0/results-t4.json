@@ -1,0 +1,285 @@
+[
+ {
+  "section": "A. Backups across application versions",
+  "id": "A0",
+  "name": "v1.2.1 data created via its own UI and exported",
+  "pass": null,
+  "detail": {
+   "seeded": [
+    "theme",
+    "quiz",
+    "vocab",
+    "upload"
+   ],
+   "counts": {
+    "kv": 2,
+    "docs": 2,
+    "tq": 0,
+    "cards": 0,
+    "cardState": 0,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 2
+   },
+   "exportDataVersion": 1
+  }
+ },
+ {
+  "section": "A. Backups across application versions",
+  "id": "A1",
+  "name": "v1.2.1 backup restored into v2.1.0 (new profile): every record and file identical, app renders",
+  "pass": true,
+  "detail": {
+   "differs": [],
+   "dialogs": [
+    "Replace ALL current data with this backup? A safety snapshot"
+   ],
+   "render": {
+    "h1": 1,
+    "skeleton": 0,
+    "errors": []
+   }
+  }
+ },
+ {
+  "section": "A. Backups across application versions",
+  "id": "A4",
+  "name": "in-place upgrade v1.2.1 → v2.1.0: data intact, DB upgraded to v2, last-backup date carried over, old key left",
+  "pass": true,
+  "detail": {
+   "differs": [],
+   "dbVersion": 2,
+   "lastBackupKv": {
+    "id": "lastBackup",
+    "ts": 1796682288890
+   },
+   "localStorageKeptForOtherApps": "1796682288890",
+   "state": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": null
+   }
+  }
+ },
+ {
+  "section": "A. Backups across application versions",
+  "id": "A2",
+  "name": "v2.0.0 backup containing nested safety snapshots → v2.1.0: user data identical, imported snapshot ignored, undo points to the user’s own previous data",
+  "pass": true,
+  "detail": {
+   "exportKvIds": [
+    "meta",
+    "safetySnapshot",
+    "settings"
+   ],
+   "exportBytes": 137104,
+   "differs": [],
+   "undoSnapshotIsUsersOwn": true,
+   "render": {
+    "h1": 1,
+    "skeleton": 0,
+    "errors": []
+   }
+  }
+ },
+ {
+  "section": "A. Backups across application versions",
+  "id": "A3",
+  "name": "v2.1.0 backup restored into v2.0.0 on another device: all records and files identical",
+  "pass": true,
+  "detail": {
+   "differs": [],
+   "dialogs": [
+    "Replace ALL current data with this backup? A safety snapshot"
+   ],
+   "render": {
+    "h1": 1,
+    "skeleton": 0,
+    "errors": []
+   }
+  }
+ },
+ {
+  "section": "F. Updates: service worker, database versions, open tabs",
+  "id": "F5",
+  "name": "update 2.0.0 → 2.1.0 with the service worker: new version loads online, data intact, works offline afterwards",
+  "pass": true,
+  "detail": {
+   "oldAssets": [
+    "main-I2VLRPMH.js"
+   ],
+   "newAssets": [
+    "main-QIWWDOMW.js"
+   ],
+   "cachesAfterUpdate": [
+    "fs-2.1.0-d6617c0324"
+   ],
+   "offline": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": null
+   },
+   "offlineAssets": [
+    "main-QIWWDOMW.js"
+   ]
+  }
+ },
+ {
+  "section": "F. Updates: service worker, database versions, open tabs",
+  "id": "F7",
+  "name": "older app (2.1.0) opened after a newer version upgraded the database: clear message, nothing changed",
+  "pass": true,
+  "detail": {
+   "newerVersionOpened": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": null,
+    "dbVersion": 3,
+    "dataIntact": true
+   },
+   "olderAppState": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": "Could not open local storage: This browser has data from a newer version of Finals Study. Reload the page to get the latest version — your data has not been changed.. Changes cannot be saved in this browser mode (for example a private window). Nothing has been deleted."
+   },
+   "text": "f Finals Study EXAM PREPARATION Home Search Library Progress Settings SUBJECTS AP Human Geography Teacher’s Guide U.S. History 0 days Study today to start a str"
+  }
+ },
+ {
+  "section": "F. Updates: service worker, database versions, open tabs",
+  "id": "F7b",
+  "name": "same, offline (app from service-worker cache)",
+  "pass": null,
+  "detail": {
+   "state": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": "Could not open local storage: This browser has data from a newer version of Finals Study. Reload the page to get the latest version — your data has not been changed.. Changes cannot be saved in this browser mode (for example a private window). Nothing has been deleted."
+   },
+   "assets": [
+    "main-QIWWDOMW.js"
+   ]
+  }
+ },
+ {
+  "section": "F. Updates: service worker, database versions, open tabs",
+  "id": "F4",
+  "name": "rollback: v2.0.0 opening a v2.1.0 database",
+  "pass": null,
+  "detail": {
+   "v200State": {
+    "h1": 0,
+    "skeleton": 4,
+    "banner": null
+   },
+   "v200Text": "",
+   "dataIntactAfterReturningTo210": true,
+   "pageErrors": []
+  }
+ },
+ {
+  "section": "F. Updates: service worker, database versions, open tabs",
+  "id": "F1",
+  "name": "old v2.0.0 tab still open while v2.1.0 opens: new tab tells the user what to do",
+  "pass": false,
+  "detail": {
+   "newTabWhileOldOpen": {
+    "h1": 0,
+    "skeleton": 4,
+    "banner": null
+   },
+   "text": "",
+   "afterOldTabClosed": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": "Finals Study is updating its storage. Close other Finals Study tabs to finish. Reload"
+   },
+   "dbVersion": 2
+  }
+ },
+ {
+  "section": "F. Updates: service worker, database versions, open tabs",
+  "id": "F1b",
+  "name": "after the old tab closes, the upgrade completes with data intact",
+  "pass": true,
+  "detail": {
+   "attempts": 13
+  }
+ },
+ {
+  "section": "F. Updates: service worker, database versions, open tabs",
+  "id": "F6",
+  "name": "v2.1.0 tab open while a newer version upgrades the database: newer tab proceeds, older tab is told to reload",
+  "pass": true,
+  "detail": {
+   "newTab": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": null
+   },
+   "oldTab": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": "Finals Study was updated in another tab. Reload this tab to keep saving. Reload"
+   },
+   "oldTabAfterAnswering": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": "Finals Study was updated in another tab. Reload this tab to keep saving. Reload"
+   },
+   "dbVersion": 3,
+   "dataIntact": []
+  }
+ },
+ {
+  "section": "F. Updates: service worker, database versions, open tabs",
+  "id": "F3",
+  "name": "new service worker fails to install, then the app is opened offline: still works",
+  "pass": true,
+  "detail": {
+   "onlineAfterDeploy": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": null,
+    "assets": [
+     "main-QIWWDOMW.js"
+    ]
+   },
+   "swUpdate": "ok",
+   "swInfo": {
+    "active": true,
+    "waiting": false,
+    "installing": false,
+    "caches": [
+     "fs-2.0.0-327b157bf5",
+     "fs-2.1.0-d6617c0324"
+    ]
+   },
+   "offline": {
+    "h1": 1,
+    "skeleton": 0,
+    "banner": null,
+    "assets": [
+     "main-QIWWDOMW.js"
+    ]
+   },
+   "errors": []
+  }
+ },
+ {
+  "section": "F. Updates: service worker, database versions, open tabs",
+  "id": "X1",
+  "name": "v2.0.0 (previous release) came up blank after reload and needed another reload",
+  "pass": null,
+  "detail": [
+   "P2: 3 blank load(s) before it rendered",
+   "P2: 2 blank load(s) before it rendered",
+   "F: never rendered",
+   "F: 3 blank load(s) before it rendered"
+  ]
+ }
+]

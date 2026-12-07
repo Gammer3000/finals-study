@@ -1,0 +1,581 @@
+[
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B1",
+  "name": "not JSON (plain text)",
+  "pass": null,
+  "detail": {
+   "rejected": true,
+   "alert": "Restore failed: Unexpected token 'h', \"hello, thi\"... is not valid JSON",
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 0,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B2",
+  "name": "truncated JSON (first half of a real backup)",
+  "pass": null,
+  "detail": {
+   "rejected": true,
+   "alert": "Restore failed: Unterminated string in JSON at position 60000 (line 1 column 60001)",
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B3",
+  "name": "empty file (0 bytes)",
+  "pass": null,
+  "detail": {
+   "rejected": true,
+   "alert": "Restore failed: Unexpected end of JSON input",
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B4",
+  "name": "JSON from another app (\"app\":\"daybook\")",
+  "pass": null,
+  "detail": {
+   "rejected": true,
+   "alert": "Restore failed: This file is not a Finals Study backup.",
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B5",
+  "name": "incompatible: newer dataVersion 99",
+  "pass": null,
+  "detail": {
+   "rejected": true,
+   "alert": "Restore failed: This backup is from a newer version of Finals Study. Update the app first.",
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B6",
+  "name": "JSON array instead of object",
+  "pass": null,
+  "detail": {
+   "rejected": true,
+   "alert": "Restore failed: This file is not a Finals Study backup.",
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B7",
+  "name": "no \"stores\" key",
+  "pass": null,
+  "detail": {
+   "rejected": true,
+   "alert": "Restore failed: Backup has no data.",
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B8",
+  "name": "incomplete: \"stores\": {} (no data at all)",
+  "pass": null,
+  "detail": {
+   "rejected": false,
+   "changedStores": [
+    "docs",
+    "tq",
+    "cardState",
+    "attempts",
+    "sessions",
+    "vocabLearned"
+   ],
+   "counts": {
+    "kv": 3,
+    "docs": 0,
+    "tq": 0,
+    "cards": 0,
+    "cardState": 0,
+    "questions": 0,
+    "attempts": 0,
+    "sessions": 0,
+    "vocabLearned": 0,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B9",
+  "name": "incomplete: attempts is not an array",
+  "pass": null,
+  "detail": {
+   "rejected": false,
+   "changedStores": [
+    "attempts"
+   ],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 0,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B10",
+  "name": "incomplete: attempts store missing",
+  "pass": null,
+  "detail": {
+   "rejected": false,
+   "changedStores": [
+    "attempts"
+   ],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 0,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B11",
+  "name": "malformed rows: attempt with only an id",
+  "pass": null,
+  "detail": {
+   "rejected": false,
+   "changedStores": [
+    "attempts"
+   ],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 14,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B12",
+  "name": "malformed rows: doc with only an id",
+  "pass": null,
+  "detail": {
+   "rejected": false,
+   "changedStores": [
+    "docs"
+   ],
+   "counts": {
+    "kv": 3,
+    "docs": 5,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B13",
+  "name": "malformed settings value (string)",
+  "pass": null,
+  "detail": {
+   "rejected": false,
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B14",
+  "name": "file entry without data",
+  "pass": null,
+  "detail": {
+   "rejected": false,
+   "changedStores": [
+    "blobs"
+   ],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B15",
+  "name": "file entry with corrupt base64",
+  "pass": null,
+  "detail": {
+   "rejected": true,
+   "alert": "Restore failed: Failed to fetch",
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B16",
+  "name": "file entry without an id (other data valid)",
+  "pass": null,
+  "detail": {
+   "rejected": true,
+   "alert": "Restore failed: Failed to execute 'put' on 'IDBObjectStore': Evaluating the object store's key path yielded a value that is not a valid key.",
+   "changedStores": [
+    "blobs"
+   ],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 1
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B17",
+  "name": "row with numeric id in attempts (dropped silently?)",
+  "pass": null,
+  "detail": {
+   "rejected": false,
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B18",
+  "name": "old backup without dataVersion field (v1.x style)",
+  "pass": null,
+  "detail": {
+   "rejected": false,
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ },
+ {
+  "section": "B. Malformed, incomplete and incompatible backups (replace mode, over existing data)",
+  "id": "B19",
+  "name": "unknown extra store \"evil\"",
+  "pass": null,
+  "detail": {
+   "rejected": false,
+   "changedStores": [],
+   "counts": {
+    "kv": 3,
+    "docs": 4,
+    "tq": 8,
+    "cards": 0,
+    "cardState": 3,
+    "questions": 0,
+    "attempts": 13,
+    "sessions": 1,
+    "vocabLearned": 1,
+    "subjects": 0,
+    "subjectConfig": 0,
+    "blobs": 4
+   },
+   "renders": true,
+   "stuck": false,
+   "pageErrors": [],
+   "snapshotAttempts": 13,
+   "baselineAttempts": 13
+  }
+ }
+]
