@@ -29,6 +29,7 @@ export interface Question {
   // Study-set extras (AP Human Geography 139-question set)
   num?: number; // original question number in the source set
   stimulus?: string; // description of the map/table/chart/photo the question is based on
+  image?: string; // picture of that map/table/chart/photo (path relative to the app)
   clue?: string;
   tip?: string;
   terms?: string[];

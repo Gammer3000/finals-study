@@ -3,6 +3,7 @@ import type { SetQ } from './aphgSetTypes';
 import { SET1 } from './aphgSet1';
 import { SET2 } from './aphgSet2';
 import { SET3 } from './aphgSet3';
+import { aphgImage } from './aphgImages';
 import { GLOSSARY } from './aphgGlossary';
 
 // AP Human Geography content = the student's 139-question study set (two uploaded documents).
@@ -61,7 +62,7 @@ function toQuestion(s: SetQ): Unit['questions'][number] {
     difficulty: s.c === 'r' ? 3 : s.s ? 2 : 1,
     stem: s.q, choices, answer: pos, explanation: s.e, topic: s.t,
     num: s.n, clue: s.k, terms: s.v, confidence: s.c === 'r' ? 'review' : 'high',
-    ...(s.s ? { stimulus: s.s } : {}), ...(s.m ? { tip: s.m } : {}), ...(s.r ? { reviewNote: s.r } : {}),
+    ...(s.s ? { stimulus: s.s } : {}), ...(aphgImage(s.n) ? { image: aphgImage(s.n) } : {}), ...(s.m ? { tip: s.m } : {}), ...(s.r ? { reviewNote: s.r } : {}),
   };
 }
 

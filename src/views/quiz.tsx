@@ -17,10 +17,20 @@ export interface QItem {
   note?: string; // e.g. "Answer independently determined"
   num?: string;
   stimulus?: string;
+  image?: string;
   clue?: string;
   tip?: string;
   terms?: string[];
   review?: string; // set when the app-determined answer needs teacher review
+}
+
+/** The question's map, chart, table or photo. Tap to open it full size. */
+export function StimImage({ src, alt, small }: { src: string; alt?: string; small?: boolean }) {
+  return (
+    <a class={'stim-img' + (small ? ' small' : '')} href={src} target="_blank" rel="noopener" aria-label="Open the picture full size">
+      <img src={src} alt={alt || 'Map, chart or photo for this question'} loading="lazy" decoding="async" />
+    </a>
+  );
 }
 
 export const STUDY_SET_NOTE = 'Answer determined by the app — your study set had no answer key, so check it against your teacher’s key.';
@@ -34,6 +44,7 @@ export function fromQuestion(q: Question, shuffleChoices = true): QItem {
   if (q.num) {
     item.num = String(q.num); item.note = STUDY_SET_NOTE;
     if (q.stimulus) item.stimulus = q.stimulus;
+    if (q.image) item.image = q.image;
     if (q.clue) item.clue = q.clue;
     if (q.tip) item.tip = q.tip;
     if (q.terms?.length) item.terms = q.terms;
@@ -176,6 +187,7 @@ export function QuizRunner({ items, mode, title, crumb, sid, sessionMode, backTo
           <div class="grow" />
           {mode === 'exam' && <button class={'btn sm ' + (flags.has(q.id) ? 'pri' : '')} onClick={() => setFlags((f) => { const n = new Set(f); n.has(q.id) ? n.delete(q.id) : n.add(q.id); return n; })}><Icon n="flag" /> {flags.has(q.id) ? 'Flagged' : 'Flag'}</button>}
         </div>
+        {q.image && <StimImage src={q.image} alt={q.stimulus} />}
         {q.stimulus && <div class="stimulus">{q.stimulus}</div>}
         <div class="qstem">{q.stem || <span class="muted">(Question text missing — see original document)</span>}</div>
         <div class="choices">
@@ -278,6 +290,7 @@ function Results({ items, sel, title, crumb, backTo, elapsed, onRetry, exam, sid
           return (
             <div class="card">
               <div class="row between" style={{ marginBottom: '.6rem' }}><span class="q-num">Question {k + 1}{x.num ? ` · #${x.num}` : ''}</span>{!x.answer ? <span class="chip warn">Unscored</span> : sel[x.id] === x.answer ? <span class="chip ok">Correct</span> : <span class="chip bad">{sel[x.id] ? 'Incorrect' : 'Unanswered'}</span>}</div>
+              {x.image && <StimImage src={x.image} alt={x.stimulus} small />}
               {x.stimulus && <div class="stimulus tiny"><b>Source material:</b> {x.stimulus}</div>}
               <div style={{ fontWeight: 600, margin: '.2rem 0 .7rem', lineHeight: 1.5 }}>{x.stem}</div>
               <div class="col" style={{ gap: '.3rem' }}>

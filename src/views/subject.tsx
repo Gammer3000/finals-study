@@ -4,7 +4,7 @@ import type { Unit } from '../types';
 import { Icon, Top, Ring, Prog, Empty, toast, Switch, highlight, go } from '../ui';
 import { subjectProgress, unitStats, weakAreas, pct } from '../lib/stats';
 import { cardsDueCount } from './flashcards';
-import { QuizRunner, fromQuestion, fromTQ, type QItem } from './quiz';
+import { QuizRunner, StimImage, fromQuestion, fromTQ, type QItem } from './quiz';
 import { shuffle } from '../ui';
 import { APHG_SET, APHG_SET_TOTAL, APHG_MISSING, APHG_REVIEW } from '../data/aphg';
 
@@ -179,6 +179,7 @@ export function UnitView({ sid, unitId }: { sid: string; unitId: string }) {
         <div class="section-title"><div><div class="eyebrow">Answer key</div><h2>Study-set answers</h2></div><span class="chip">{u.questions.length}</span></div>
         <div class="card list" data-testid="set-answers">{u.questions.map((x) => (
           <div class="li" style={{ alignItems: 'flex-start' }}><span class="q-num" style={{ minWidth: '2.4rem', paddingTop: '.05rem' }}>#{x.num}</span><div class="grow">
+            {x.image && <StimImage src={x.image} alt={x.stimulus} small />}
             <div class="small" style={{ lineHeight: 1.55 }}>{x.stem}</div>
             <div class="small row" style={{ color: 'var(--ok)', fontWeight: 650, marginTop: '.35rem', alignItems: 'flex-start', gap: '.4rem' }}><Icon n="check" size={16} /><span class="grow">{x.choices[x.answer]}</span></div>
             {x.confidence === 'review' && <span class="review-flag chip warn" style={{ marginTop: '.45rem' }}><Icon n="alert" /> Needs review</span>}
